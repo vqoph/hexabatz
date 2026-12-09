@@ -1,0 +1,49 @@
+# Private-only: notify hstgr-vps-hub to build/deploy this SHA.
+# Never sync this workflow to the public hexabatz repo.
+
+name: Notify hub
+
+on:
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+    inputs:
+      app_env:
+        description: Target environment (dev or alpha)
+        type: choice
+        options: [dev, alpha]
+        default: dev
+
+jobs:
+  notify:
+    name: Dispatch deploy to hub
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve target env
+        id: env
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            APP_ENV="${{ inputs.app_env }}"
+          elif [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            APP_ENV=alpha
+          else
+            APP_ENV=dev
+          fi
+          echo "app_env=${APP_ENV}" >> "$GITHUB_OUTPUT"
+
+      - name: repository_dispatch → hstgr-vps-hub
+        env:
+          GH_TOKEN: ${{ secrets.HUB_DISPATCH_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_TOKEN}" ]; then
+            echo "HUB_DISPATCH_TOKEN secret is missing" >&2
+            exit 1
+          fi
+          gh api repos/vqoph/hstgr-vps-hub/dispatches \
+            -f event_type=hexabatz-deploy \
+            -f "client_payload[app_env]=${{ steps.env.outputs.app_env }}" \
+            -f "client_payload[sha]=${{ github.sha }}" \
+            -f "client_payload[ref]=${{ github.ref_name }}" \
+            -f "client_payload[repository]=${{ github.repository }}"
