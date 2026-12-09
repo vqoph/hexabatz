@@ -11,7 +11,7 @@
     "sharp@0.34.5": true,
     "unrs-resolver@1.11.1": true
   },
-  "description": "Hexabatz - Writing application with collaborative editing",
+  "description": "Hexabatz — writing app",
   "devDependencies": {
     "@storybook/addon-a11y": "^9.0.15",
     "@storybook/addon-docs": "^9.0.15",

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Hexabatz is a Turborepo/npm-workspaces monorepo for a collaborative writing app.
+Hexabatz is a Turborepo/npm-workspaces monorepo for a writing app.
 Full local setup for the web product = **PostgreSQL + MinIO (Docker) → API
 (NestJS, port 3001) → Web (Next.js, port 3000)**, with `packages/ts-shared`
 built. Standard commands live in the root `README.md` and `package.json`

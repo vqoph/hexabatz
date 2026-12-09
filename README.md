@@ -1,6 +1,6 @@
 # Hexabatz
 
-A modern writing application with collaborative editing capabilities, inspired by the infinite monkey theorem.
+A modern writing application, inspired by the infinite monkey theorem.
 
 ## Architecture
 
@@ -9,7 +9,7 @@ A modern writing application with collaborative editing capabilities, inspired b
 - **Frontend**: Next.js (TypeScript)
 - **Database**: PostgreSQL with MikroORM
 - **Auth**: JWT (Passport) + optional Google OAuth
-- **Real-time**: Server-Sent Events served by the API (`GET /api/documents/:id/events`)
+- **Live hints**: API Server-Sent Events for edit lease and document revisions
 
 ## Project Types
 
