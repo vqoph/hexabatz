@@ -1,0 +1,231 @@
+/**
+ * Destination page paint (scale-1 book body).
+ *
+ * Source of truth for pages-mode editor + PDF export. Consumers set CSS
+ * variables (--page-body-size, --page-line-height, --page-h*, --document-body-font)
+ * and apply either `.destination-page` or pages-mode ProseMirror.
+ */
+
+:is(.destination-page, .document-tiptap-shell[data-view-mode='pages'] .ProseMirror) {
+  font-family: var(
+    --document-body-font,
+    Georgia,
+    'Times New Roman',
+    Times,
+    serif
+  );
+  font-size: var(--page-body-size);
+  line-height: var(--page-line-height);
+}
+
+:is(.destination-page, .document-tiptap-shell[data-view-mode='pages'] .ProseMirror) h1 {
+  font-size: var(--page-h1-size);
+  line-height: 1.3;
+}
+
+:is(.destination-page, .document-tiptap-shell[data-view-mode='pages'] .ProseMirror) h2 {
+  font-size: var(--page-h2-size);
+  line-height: 1.3;
+}
+
+:is(.destination-page, .document-tiptap-shell[data-view-mode='pages'] .ProseMirror) h3 {
+  font-size: var(--page-h3-size);
+  line-height: 1.3;
+}
+
+/*
+ * Livre denseness: justify, no paragraph gap.
+ * Prose first-line indent is applied only to non-dialogue paragraphs —
+ * `:is(...pages ProseMirror)` is (0,3,0), so a plain `.destination-page p`
+ * dialogue override would lose on text-indent and leave the dash indented
+ * like body prose (PDF screenshot bug).
+ */
+:is(.destination-page, .document-tiptap-shell[data-view-mode='pages'] .ProseMirror) p {
+  margin: 0;
+  text-align: justify;
+  text-align-last: left;
+  hyphens: auto;
+}
+
+:is(.destination-page, .document-tiptap-shell[data-view-mode='pages'] .ProseMirror)
+  p:not(.document-dialogue) {
+  text-indent: 1.5em;
+}
+
+/* Drop prose indent after headings / at chapter start (never dialogue). */
+:is(.destination-page, .document-tiptap-shell[data-view-mode='pages'] .ProseMirror)
+  p:first-child:not(.document-dialogue),
+:is(.destination-page, .document-tiptap-shell[data-view-mode='pages'] .ProseMirror)
+  h1 + p:not(.document-dialogue),
+:is(.destination-page, .document-tiptap-shell[data-view-mode='pages'] .ProseMirror)
+  h2 + p:not(.document-dialogue),
+:is(.destination-page, .document-tiptap-shell[data-view-mode='pages'] .ProseMirror)
+  h3 + p:not(.document-dialogue) {
+  text-indent: 0;
+}
+
+/*
+ * Dialogue: hanging indent only (em dash via ::before, not document text).
+ * Flat selectors — must not rely on losing to the :is() prose indent rule.
+ * Scroll-mode vertical gap stays in RichTextEditor/styles/.
+ */
+.destination-page p.document-dialogue,
+.document-tiptap-shell .ProseMirror p.document-dialogue {
+  padding-left: 1.35em;
+  text-indent: -1.35em;
+}
+
+.destination-page p.document-dialogue::before,
+.document-tiptap-shell .ProseMirror p.document-dialogue::before {
+  content: '\2014\00a0';
+}
+
+/* Destination blockquote (PDF / pages denseness). */
+.destination-page blockquote {
+  margin: 0 0 0.75em;
+  padding-left: 0.75em;
+  border-left: 2px solid #ccc;
+  text-indent: 0;
+}
+
+.destination-page blockquote p {
+  text-indent: 0;
+}
+
+/*
+ * Chapter endnotes — pages paint + PDF.
+ * Web scroll mode keeps fold chrome in RichTextEditor/styles/.
+ */
+:is(
+  .destination-page .chapter-endnotes,
+  .destination-page .document-chapter-endnotes,
+  .document-tiptap-shell .ProseMirror .document-chapter-endnotes
+) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 2em 0 0;
+  padding: 0.85em 0 0;
+  border: none;
+  border-top: 1px solid rgb(0 0 0 / 0.28);
+  font-size: calc(var(--page-body-size) * 0.75);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: var(--page-line-height);
+  text-align: left;
+  text-indent: 0;
+  color: inherit;
+  hyphens: auto;
+}
+
+:is(
+  .destination-page .chapter-endnotes__list,
+  .destination-page .document-chapter-endnotes__list,
+  .document-tiptap-shell .ProseMirror .document-chapter-endnotes__list
+) {
+  display: block;
+}
+
+:is(
+  .destination-page .chapter-endnote,
+  .destination-page .document-chapter-endnote,
+  .document-tiptap-shell .ProseMirror .document-chapter-endnote
+) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.15em 0.55em;
+  align-items: start;
+  width: 100%;
+  margin: 0 0 0.55em;
+  font: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  text-align: left;
+  text-indent: 0;
+  color: inherit;
+}
+
+:is(
+  .destination-page .chapter-endnote:last-child,
+  .destination-page .document-chapter-endnote:last-of-type,
+  .document-tiptap-shell .ProseMirror .document-chapter-endnote:last-of-type
+) {
+  margin-bottom: 0;
+}
+
+:is(
+  .destination-page .chapter-endnote__mark,
+  .destination-page .document-chapter-endnote__mark,
+  .document-tiptap-shell .ProseMirror .document-chapter-endnote__mark
+) {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+
+:is(
+  .destination-page .chapter-endnote__body,
+  .destination-page .document-chapter-endnote__body,
+  .document-tiptap-shell .ProseMirror .document-chapter-endnote__body
+) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+:is(
+  .destination-page .chapter-endnote__body p,
+  .destination-page .document-chapter-endnote__body p,
+  .document-tiptap-shell .ProseMirror .document-chapter-endnote__body p
+) {
+  margin: 0;
+  text-indent: 0;
+  /* Flattened left wins over livre `p { justify }` (:is() max-specificity).
+   * Mid-sheet last lines must not stretch like body prose ("décalé"). */
+  text-align: left;
+}
+
+/* Beat `:is(.destination-page, …ProseMirror) p { justify }` on PDF sheets —
+ * that :is() carries (0,3,1) even when only `.destination-page` matches. */
+.destination-page .chapter-endnotes .chapter-endnote__body p,
+.destination-page .chapter-endnotes p,
+.pdf-sheet__flow .chapter-endnote__body p,
+.document-tiptap-shell .ProseMirror .document-chapter-endnote__body p {
+  text-align: left;
+}
+
+:is(
+  .destination-page .chapter-endnote__body p + p,
+  .destination-page .document-chapter-endnote__body p + p,
+  .document-tiptap-shell .ProseMirror .document-chapter-endnote__body p + p
+) {
+  margin-top: 0.35em;
+}
+
+:is(
+  .destination-page .chapter-endnote__body ul,
+  .destination-page .chapter-endnote__body ol,
+  .destination-page .document-chapter-endnote__body ul,
+  .destination-page .document-chapter-endnote__body ol,
+  .document-tiptap-shell .ProseMirror .document-chapter-endnote__body ul,
+  .document-tiptap-shell .ProseMirror .document-chapter-endnote__body ol
+) {
+  margin: 0.25em 0;
+  padding-left: 1.25em;
+}
+
+:is(
+  .destination-page .chapter-endnote__body li,
+  .destination-page .document-chapter-endnote__body li,
+  .document-tiptap-shell .ProseMirror .document-chapter-endnote__body li
+) {
+  margin: 0;
+  text-indent: 0;
+}
+
+.destination-page .chapter-endnotes p {
+  margin: 0;
+  text-indent: 0;
+  text-align: left;
+}

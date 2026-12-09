@@ -1,0 +1,48 @@
+---
+description: Rust unit vs integration tests for packages/core (Rust book style + ~100-line split)
+globs: packages/core/**/*.rs
+alwaysApply: false
+---
+
+# Rust unit testing (`packages/core`)
+
+Inspired by the [Rust book §11.3](https://doc.rust-lang.org/book/ch11-03-test-organization.html) and common crate practice: units beside the code; integration tests only for multi-module contracts.
+
+## Unit tests (default)
+
+- Prefer `#[cfg(test)] mod tests { … }` **in the same `.rs` file** as the code under test.
+- Import with `use super::*;`. Units may exercise private helpers in that module.
+- Test **one module’s behavior** (its exports / private helpers). Do not assemble find + measure + spans + strip in one unit to observe emergent alignment.
+- Name tests after the **behavior** (`paired_markers_empty_bold_stays_literal`), not incidents or ticket nicknames.
+
+## When to extract a sibling `tests.rs` (~100 lines)
+
+Keep tests inline while the **production** body of the file stays small (about **≤ 100 lines** of non-test code).
+
+When production code grows past that (or an inline `tests` block would dominate the file):
+
+1. Turn the file into a directory module if needed (`foo.rs` → `foo/mod.rs`).
+2. Declare `#[cfg(test)] mod tests;` in `foo/mod.rs`.
+3. Put cases in `foo/tests.rs` (same privacy rules: child of the module under test).
+
+Do **not** invent a folder-level dump `inline_delims/tests.rs` that covers several sibling source files (`matchers` + `strip` + `json`) at once — that blurs unit boundaries. Each source file owns its units.
+
+Existing directory crates (`page_layout/measure`, `document_find`, `pagination`, …) already use sibling `tests.rs`; follow that shape for new large modules.
+
+## Integration / conformance (`packages/core/tests/`)
+
+Use `packages/core/tests/*.rs` only when the case **must** cross module boundaries on purpose, for example:
+
+- grammar conformance (strip + spans + find + measure must not drift)
+- edit-window / WASM parity harnesses
+
+These are **not** substitutes for missing units on the matchers/parsers themselves. Prefer a focused unit on the SoT module; keep the integration test thin and contractual.
+
+Do **not** add new Vitest/Jest cases that only re-assert Rust core behavior (see monorepo `unit-testing` rule).
+
+## Style notes
+
+- Prefer table-driven or small focused `#[test]` fns over one mega-test that asserts unrelated rules.
+- Avoid wall-clock, filesystem golden writers, or network in unit tests.
+- `pretty_assertions` is fine where the crate already uses it.
+- Runner: `cargo test -p hexabatz-core` (lib units + `tests/` integrations).

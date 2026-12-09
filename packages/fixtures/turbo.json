@@ -1,0 +1,14 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "outputs": [
+        "dist/**",
+        "corpus/long-doc-500p.md",
+        "corpus/long-doc-500p.notes.json",
+        "corpus/short-book-notes.md",
+        "corpus/short-book-notes.notes.json"
+      ]
+    }
+  }
+}

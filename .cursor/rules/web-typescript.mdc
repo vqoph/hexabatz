@@ -1,0 +1,72 @@
+---
+description: Next.js / React conventions for the web app (apps/web)
+globs: apps/web/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Web TypeScript conventions
+
+General TypeScript style: see `typescript.mdc`.
+
+## className composition
+
+Use `clsx` (`import clsx from 'clsx'`) for conditional `className` values. Do not concatenate template strings or ternaries with a leading space (e.g. `` `base${cond ? ' extra' : ''}` ``). Prefer `clsx('base', cond && 'extra')`.
+
+## `"use client"` — Server → Client boundaries only
+
+Default to **Server Components**. Do **not** add `"use client"` by habit, for consistency, or “just in case”.
+
+Put `"use client"` on a module only when it is a **client boundary** imported across the Server → Client divide — typically:
+
+- `app/**/page.tsx` or `app/**/layout.tsx` that needs hooks or browser APIs
+- A module under `providers/` imported directly from a Server Component (e.g. root `app/layout.tsx`)
+
+That boundary module needs client features such as:
+
+- React hooks (`useState`, `useEffect`, `useRef`, custom hooks, etc.)
+- Browser-only APIs (`window`, `document`, `localStorage`, etc.)
+- Event handlers / interactivity owned by this module
+- Client-only libraries that require a client environment
+
+### `components/` and `features/` have no `"use client"`
+
+Files under `components/` or `features/` do **not** declare `"use client"`. Client boundaries live in `app/` or `providers/`. Interactive modules are consumed under an existing client parent (`AppProvider`, a client page/layout, route shell such as `app/documents/[id]/layout.tsx`, etc.).
+
+- A file imported **only** by other Client Components does **not** need its own `"use client"` — the parent boundary already covers it.
+- **`features/*/ui/*Container.tsx`** are composition roots wired from the route shell; they stay directive-free when mounted under a client layout. Do not destructure hook/context return values field-by-field to rebuild props the RTE already accepts — prefer a `use*Bindings` hook that passes seams through and only builds cross-seam objects (e.g. settings). Public document-editor value types live in `lib/document-editor/public-types.ts`; do not add new atomic `*-value-types.ts` files.
+- If a Server Component must import interactive UI, add `"use client"` to a **thin wrapper** under `app/.../_components/` or `providers/` that re-exports the feature/component UI — not to a file under `components/` or `features/`.
+
+```tsx
+// ✅ Root layout (Server) imports a client boundary provider
+// app/layout.tsx — no "use client"
+import { AppProvider } from '@/providers/AppProvider';
+
+export default function RootLayout({ children }) {
+  return (
+    <html>
+      <body>
+        <AppProvider>{children}</AppProvider>
+      </body>
+    </html>
+  );
+}
+
+// providers/AppProvider.tsx — "use client" (Server → Client boundary)
+'use client';
+export function AppProvider({ children }) {
+  return <StoreProvider>{children}</StoreProvider>;
+}
+
+// components/ThemeSwitcher.tsx — no directive; used inside AppProvider tree
+export function ThemeSwitcher() {
+  const [theme, setTheme] = useState('light');
+  // ...
+}
+```
+
+### Do not add `"use client"` for
+
+- Modules under `components/`, `features/`, `hooks/`, or `lib/` that are only imported from client parents
+- Components that only compose props/children and render markup
+- Data fetching destined for the server (`async` Server Components, server-side API calls)
+- Pure utilities/types with no React hooks or browser APIs

@@ -1,0 +1,67 @@
+---
+description: Colocated unit tests, module boundaries, and e2e backlog for transversal scenarios
+alwaysApply: true
+---
+
+# Unit testing contract (monorepo)
+
+## Colocation
+
+- One source file `foo.ts` / `foo.tsx` has one sibling `foo.spec.ts` / `foo.spec.tsx` in the **same folder**, testing only that module’s exports.
+- Applies across `apps/web` (Vitest), `apps/api` (Jest), `packages/ts-shared`, and `packages/fixtures`.
+- Multi-spec suffixes on one module (`*.authz.spec.ts`, `*.sticky-manual.spec.ts`) are discouraged. Prefer one colocated file, or extract a named module and give it its own spec.
+
+## Boundaries (shared)
+
+- Mock collaborators at the module boundary. Do not assemble several hooks, extensions, services, or components to observe emergent behavior.
+- No `readFileSync` (or equivalent) on source or CSS to assert implementation text.
+- In `apps/api`, do **not** use Nest `TestingModule`, real DB, or HTTP as fake units — those belong in `packages/e2e`.
+- Vitest units must **not** assemble the whole TipTap document stack via `createDocumentEditorExtensions`. Build the minimal editor from the extension (or helpers) under test only.
+
+## API DTOs — do not unit-test
+
+- Do **not** write `*.dto.spec.ts` (or otherwise unit-test Nest request/response DTOs).
+- DTOs stay thin: class-validator / class-transformer decorations, Swagger metadata, and `@Expose()` for serialization. Happy-path validation and HTTP shape belong in Playwright e2e.
+- If a field needs non-trivial transform / coerce / legacy mapping, put that logic in a **testable module** (prefer `apps/api/src/infra/…` adapters or a small pure helper under `infra` / `app/common` — not inline in the DTO). Unit-test that module; the DTO only calls it.
+- Do not re-test WASM/`ts-shared` resolve helpers via DTO coerce wrappers.
+
+## WASM / Rust core
+
+- WASM may be a **dependency** of a unit under test (call through `ts-shared` when the module under test needs it).
+- Do **not** re-test core algorithms in `packages/ts-shared` Vitest. `utf16Len`, `DocumentEditWindow` / `focusGlobalLine`, measure/paginate goldens, etc. are owned by Rust tests in `packages/core` (`cargo test` / `tests/*.rs`).
+- `ts-shared` specs cover **thin TypeScript glue** only (re-exports, JSON shaping, pure TS helpers). If a case only asserts WASM behavior already covered in Rust, delete it — do not “park” it in `ts-shared` for colocation.
+- **Rust layout / unit vs integration:** follow [`.cursor/rules/rust-unit-testing.mdc`](./rust-unit-testing.mdc) — `#[cfg(test)] mod tests` in-file by default; sibling `foo/tests.rs` when production code exceeds ~100 lines; `packages/core/tests/` only for intentional multi-module conformance.
+
+## Runner notes
+
+| Layer | Runner | Location |
+| ----- | ------ | -------- |
+| Web units | Vitest | colocated under `apps/web` |
+| Shared TS glue | Vitest (via web config include) | colocated under `packages/ts-shared` |
+| API units | Jest | colocated under `apps/api/src` |
+| Core algorithms | Rust | `packages/core` |
+| E2E | Playwright | `packages/e2e` only |
+
+## Coverage
+
+- Root: `npm run test:cov` → Turbo `test:cov` (web Vitest + api Jest; ts-shared measured in the web run) then `npm run test:cov:core` (`cargo llvm-cov`).
+- Per package: `npm run test:cov --workspace=web` / `--workspace=api` / `npm run test:cov:core`.
+- Outputs under each package’s `coverage/` (`lcov` + html). Fixtures and e2e are excluded.
+- **API `collectCoverageFrom`:** allowlist by module kind only (`*.use-cases.ts`, `*.service.ts`, `*.helpers.ts`, `*.utils.ts`, `*.adapter.ts`, `*.repository.ts`, `*.guard.ts`, `*.strategy.ts`, `*.interceptor.ts`, `*.codec.ts`, `*.factory.ts`, `*.exception.ts`, `*.publisher.ts`, `*.provider.ts`, `*.support.ts`). Controllers, DTOs, modules, entities, ports, and unsuffixed helpers are not measured — rename unsuffixed logic to a listed kind to include it.
+- No fail-on-threshold until a baseline is measured.
+
+## Naming
+
+- Name regressions after the **behavior**, not the incident (no document ids, no `repro` / `debug` / wave / sticky nicknames in describe/it titles or filenames).
+
+## Exceptions (explicit, minimal)
+
+- **Golden corpus:** `helpers/assertRoundTrip.spec.ts` beside `assertRoundTrip.ts` (whole-stack markdown round-trip). Prefer dropping later rather than adding more.
+- **Structural:** `apps/api/src/architecture.spec.ts` (ArchUnit layering) — not a per-module unit; keep, do not treat as e2e.
+- **Shared fixture helpers** under `__tests__/` (e.g. RTE `long-document.ts`) may remain until callers no longer need them. Do **not** add new specs under `__tests__/`.
+- **API integration:** `*.integration.spec.ts` (e.g. real pandoc) are excluded from default Jest; run via `npm run test:integration --workspace=api`.
+
+## Transversal scenarios
+
+- Anything that needs several modules cooperating, real layout, real pandoc/PDF binaries, or a real browser goes to the Playwright backlog under [`packages/e2e/docs/`](../../packages/e2e/docs/), not a Vitest/Jest dump.
+- Do not reintroduce transversal specs under `components/RichTextEditor/__tests__/` or similar dump folders.

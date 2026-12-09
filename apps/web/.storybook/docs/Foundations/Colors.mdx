@@ -1,0 +1,143 @@
+import { Meta, ColorPalette, ColorItem } from '@storybook/addon-docs/blocks';
+
+<Meta title="Design System/Foundations/Colors" />
+
+# Colors
+
+Semantic tokens live in `app/globals.css` (`:root` / `html[data-theme=dark]`) and
+map to Tailwind via `@theme` (`bg-surface`, `text-text-primary`, `bg-accent`, …).
+Use the Storybook **Theme** toolbar to preview light and dark values.
+
+Dark **surfaces stay glass** (`white` at low alpha). Chromatic tokens (accent,
+text, border, danger/success/warning) follow the Figma/iOS hex grid.
+
+## Surfaces
+
+<ColorPalette>
+  <ColorItem
+    title="page"
+    subtitle="--page-bg / bg-page — full-page gradient"
+    colors={{
+      Light: '#f3f4f6',
+      Dark: '#111827',
+    }}
+  />
+  <ColorItem
+    title="surface"
+    subtitle="--surface / bg-surface — translucent chrome"
+    colors={{
+      Light: 'rgb(255 255 255 / 0.92)',
+      Dark: 'rgb(255 255 255 / 0.06)',
+    }}
+  />
+  <ColorItem
+    title="surface-hover"
+    subtitle="--surface-hover / bg-surface-hover"
+    colors={{
+      Light: 'rgb(249 250 251 / 0.95)',
+      Dark: 'rgb(255 255 255 / 0.1)',
+    }}
+  />
+  <ColorItem
+    title="surface-solid"
+    subtitle="--surface-solid / bg-surface-solid — opaque overlays"
+    colors={{
+      Light: '#ffffff',
+      Dark: '#1f2937',
+    }}
+  />
+  <ColorItem
+    title="surface-solid-hover"
+    subtitle="--surface-solid-hover / bg-surface-solid-hover"
+    colors={{
+      Light: '#f9fafb',
+      Dark: '#111827',
+    }}
+  />
+  <ColorItem
+    title="editor"
+    subtitle="--editor-bg / --editor-border → bg-editor-bg, border-editor-border"
+    colors={{
+      'Editor bg (light)': '#fefefe',
+      'Editor border (light)': '#e5e7eb',
+      'Editor bg (dark)': '#0f172a',
+      'Editor border (dark)': '#334155',
+    }}
+  />
+</ColorPalette>
+
+## Accent
+
+<ColorPalette>
+  <ColorItem
+    title="accent"
+    subtitle="--accent / bg-accent · hover · soft · text · on-accent"
+    colors={{
+      'accent (light)': '#4f46e5',
+      'accent-hover (light)': '#4338ca',
+      'accent-soft (light)': '#eef2ff',
+      'accent (dark)': '#6366f1',
+      'accent-text (dark)': '#818cf8',
+      'text-on-accent': '#ffffff',
+    }}
+  />
+</ColorPalette>
+
+## Text & icons
+
+<ColorPalette>
+  <ColorItem
+    title="text"
+    subtitle="text-text-primary · secondary · muted · icon-muted"
+    colors={{
+      'text-primary (light)': '#111827',
+      'text-secondary (light)': '#4b5563',
+      'text-muted': '#9ca3af',
+      'icon-muted (light)': '#6b7280',
+      'text-primary (dark)': '#f3f4f6',
+      'icon-muted (dark)': '#9ca3af',
+    }}
+  />
+</ColorPalette>
+
+## Borders
+
+<ColorPalette>
+  <ColorItem
+    title="border"
+    subtitle="border-border-default · strong · subtle"
+    colors={{
+      'default (light)': '#e5e7eb',
+      'strong (light)': '#d1d5db',
+      'subtle (light)': '#f3f4f6',
+      'default (dark)': '#374151',
+      'strong (dark)': '#4b5563',
+      'subtle (dark)': '#1f2937',
+    }}
+  />
+</ColorPalette>
+
+## Feedback
+
+<ColorPalette>
+  <ColorItem
+    title="danger / success / warning"
+    subtitle="bg-danger · danger-hover · success · warning"
+    colors={{
+      'danger (light)': '#dc2626',
+      'danger-hover (light)': '#b91c1c',
+      'success (light)': '#16a34a',
+      'warning (light)': '#d97706',
+      'danger (dark)': '#f87171',
+      'success (dark)': '#22c55e',
+      'warning (dark)': '#f59e0b',
+    }}
+  />
+</ColorPalette>
+
+## Usage notes
+
+- Prefer semantic tokens for layout chrome and UI primitives.
+- Dark surfaces stay translucent glass; use `surface-solid*` for opaque panels/modals.
+- Dark mode is attribute-based: `@custom-variant dark` targets `[data-theme=dark]`,
+  matching `next-themes` (`attribute="data-theme"`).

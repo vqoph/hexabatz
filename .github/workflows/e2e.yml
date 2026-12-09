@@ -1,0 +1,294 @@
+name: E2E Tests
+
+on:
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+env:
+  NODE_VERSION: '26'
+  PLAYWRIGHT_SKIP_BROWSER_GC: '1'
+  CI: 'true'
+
+  PORT: '3001'
+  E2E_API_URL: http://127.0.0.1:3001
+  E2E_WEB_URL: http://127.0.0.1:3000
+  FRONT_BASE_URL: http://127.0.0.1:3000
+  NEXT_PUBLIC_API_URL: http://127.0.0.1:3001
+
+  DATABASE_URL: postgresql://hexabatz:hexabatz@localhost:5432/hexabatz
+  JWT_SECRET: e2e-ci-jwt-secret
+  JWT_EXPIRES_IN: '3600'
+  ENABLE_TEST_FIXTURES: 'true'
+  FIXTURES_TOKEN: e2e-ci-fixtures-token
+  NODE_ENV: development
+
+  STORAGE_S3_ENDPOINT: http://localhost:9000
+  STORAGE_S3_ACCESS_KEY: minioadmin
+  STORAGE_S3_SECRET_KEY: minioadmin
+  STORAGE_S3_BUCKET: hexabatz
+  STORAGE_S3_THUMBNAIL_PREFIX: thumbnails/
+  # Match production API image: system Chromium for list thumbnail Puppeteer.
+  # Overridden after apt/Playwright install when the binary path differs.
+  PUPPETEER_SKIP_DOWNLOAD: 'true'
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      e2e: ${{ steps.out.outputs.e2e }}
+      ci: ${{ steps.out.outputs.ci }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: dorny/paths-filter@v4
+        id: filter
+        if: github.event_name == 'pull_request'
+        with:
+          filters: |
+            e2e:
+              - 'apps/api/**'
+              - 'apps/web/**'
+              - 'packages/core/**'
+              - 'packages/ts-shared/**'
+              - 'packages/fixtures/**'
+              - 'packages/shared-assets/**'
+              - 'packages/e2e/**'
+              - 'docker-compose.e2e.yml'
+              - 'Cargo.toml'
+              - 'Cargo.lock'
+              - 'scripts/build-wasm.sh'
+              - 'package.json'
+              - 'package-lock.json'
+            ci:
+              - '.github/workflows/**'
+              - 'package-lock.json'
+              - 'turbo.json'
+
+      - name: Export filter outputs
+        id: out
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "e2e=true" >> "$GITHUB_OUTPUT"
+            echo "ci=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "e2e=${{ steps.filter.outputs.e2e }}" >> "$GITHUB_OUTPUT"
+            echo "ci=${{ steps.filter.outputs.ci }}" >> "$GITHUB_OUTPUT"
+          fi
+
+  e2e-tests:
+    name: E2E Tests
+    needs: [changes]
+    if: needs.changes.outputs.e2e == 'true' || needs.changes.outputs.ci == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Start E2E infra (Postgres + MinIO)
+        run: |
+          docker compose -f docker-compose.e2e.yml up -d
+          echo "Waiting for Postgres..."
+          for i in $(seq 1 60); do
+            if docker compose -f docker-compose.e2e.yml exec -T postgres pg_isready -U hexabatz >/dev/null 2>&1; then
+              echo "Postgres is ready"
+              break
+            fi
+            if [ "$i" -eq 60 ]; then
+              echo "Postgres did not become ready in time"
+              docker compose -f docker-compose.e2e.yml logs
+              exit 1
+            fi
+            sleep 2
+          done
+          echo "Waiting for MinIO..."
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:9000/minio/health/live >/dev/null 2>&1; then
+              echo "MinIO is ready"
+              break
+            fi
+            if [ "$i" -eq 60 ]; then
+              echo "MinIO did not become ready in time"
+              docker compose -f docker-compose.e2e.yml logs
+              exit 1
+            fi
+            sleep 2
+          done
+          # Ensure create-buckets finished (bucket must exist before API thumbnail writes)
+          docker compose -f docker-compose.e2e.yml up create-buckets
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Restore Turbo cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-${{ hashFiles('package-lock.json', 'turbo.json') }}
+          restore-keys: |
+            ${{ runner.os }}-turbo-
+
+      - name: Get Playwright version
+        id: playwright-version
+        working-directory: packages/e2e
+        run: |
+          # Use the resolved package version (not the semver range in package.json)
+          # so browser cache invalidates when the lockfile bumps Playwright.
+          PLAYWRIGHT_VERSION=$(node -p "require('@playwright/test/package.json').version")
+          echo "PLAYWRIGHT_VERSION=$PLAYWRIGHT_VERSION" >> "$GITHUB_ENV"
+          echo "Resolved Playwright version: $PLAYWRIGHT_VERSION"
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ env.PLAYWRIGHT_VERSION }}
+
+      - name: Install Playwright browsers (with deps)
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+        working-directory: packages/e2e
+
+      - name: Install Playwright system deps and ensure browsers
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: |
+          npx playwright install-deps chromium
+          # Re-run install so any browsers missing from a stale/partial cache are fetched.
+          npx playwright install chromium
+        working-directory: packages/e2e
+
+      # Puppeteer (API list thumbnails) is separate from Playwright's browser cache.
+      # Prefer system Chromium like apps/api/Dockerfile; fall back to Playwright's binary.
+      - name: Resolve Chromium for Puppeteer thumbnails
+        run: |
+          set -euo pipefail
+          resolve_chrome() {
+            if command -v chromium-browser >/dev/null 2>&1; then
+              command -v chromium-browser
+              return 0
+            fi
+            if command -v chromium >/dev/null 2>&1; then
+              command -v chromium
+              return 0
+            fi
+            if [ -x /usr/bin/chromium-browser ]; then
+              echo /usr/bin/chromium-browser
+              return 0
+            fi
+            if [ -x /usr/bin/chromium ]; then
+              echo /usr/bin/chromium
+              return 0
+            fi
+            return 1
+          }
+
+          CHROME_PATH="$(resolve_chrome || true)"
+          if [ -z "${CHROME_PATH}" ]; then
+            sudo apt-get update
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+              fonts-liberation libgbm1 libnss3 \
+              chromium-browser || \
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+              fonts-liberation libgbm1 libnss3 \
+              chromium || true
+            CHROME_PATH="$(resolve_chrome || true)"
+          fi
+
+          if [ -z "${CHROME_PATH}" ]; then
+            CHROME_PATH="$(find "$HOME/.cache/ms-playwright" -type f \( -path '*/chrome-linux/chrome' -o -path '*/chrome-linux-*/chrome' \) 2>/dev/null | head -n 1 || true)"
+          fi
+
+          if [ -z "${CHROME_PATH}" ] || [ ! -x "${CHROME_PATH}" ]; then
+            echo "No Chromium binary found for Puppeteer"
+            exit 1
+          fi
+
+          echo "PUPPETEER_EXECUTABLE_PATH=${CHROME_PATH}" >> "$GITHUB_ENV"
+          echo "Using Puppeteer executable: ${CHROME_PATH}"
+      - name: Cache WASM build artifacts
+        uses: actions/cache@v4
+        id: wasm-pkg-cache
+        with:
+          path: |
+            packages/core/pkg
+            apps/web/public/wasm
+          key: ${{ runner.os }}-wasm-pkg-${{ hashFiles('packages/core/**', 'Cargo.lock', 'scripts/build-wasm.sh') }}
+
+      - name: Setup Rust
+        if: steps.wasm-pkg-cache.outputs.cache-hit != 'true'
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Cargo
+        if: steps.wasm-pkg-cache.outputs.cache-hit != 'true'
+        uses: Swatinem/rust-cache@v2
+
+      - name: Resolve wasm-bindgen version
+        if: steps.wasm-pkg-cache.outputs.cache-hit != 'true'
+        id: wasm-bindgen-version
+        run: |
+          version=$(grep -A1 -x 'name = "wasm-bindgen"' Cargo.lock | grep '^version =' | head -1 | cut -d'"' -f2)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Resolved wasm-bindgen version: $version"
+
+      # Download prebuilt binary (seconds) instead of cargo install from source (~3 min).
+      - name: Install wasm-bindgen-cli
+        if: steps.wasm-pkg-cache.outputs.cache-hit != 'true'
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@${{ steps.wasm-bindgen-version.outputs.version }}
+
+      - name: Build WASM
+        if: steps.wasm-pkg-cache.outputs.cache-hit != 'true'
+        run: bash scripts/build-wasm.sh
+
+      - name: Build shared-assets, fixtures corpora, and ts-shared
+        run: |
+          npm run build --workspace=shared-assets
+          npm run build --workspace=ts-shared
+          npm run build --workspace=fixtures
+
+      - name: Run database migrations
+        run: npm run migration:up
+
+      - name: Run E2E tests
+        run: npm run test:e2e
+
+      - name: Save Turbo cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-${{ hashFiles('package-lock.json', 'turbo.json') }}
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            packages/e2e/playwright-report/
+            packages/e2e/test-results/
+          retention-days: 7
+
+      - name: Stop E2E infra
+        if: always()
+        run: docker compose -f docker-compose.e2e.yml down -v || true

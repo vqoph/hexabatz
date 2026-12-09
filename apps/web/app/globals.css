@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+/* Tailwind v4: manual dark mode via data-theme (next-themes default) */
+@custom-variant dark (&&:where([data-theme=dark], [data-theme=dark] *));
+
+/*
+ * Semantic tokens → Tailwind utilities via @theme.
+ * Source values live on :root / html[data-theme=dark]; @theme aliases --color-*.
+ * Light mode: page chrome can be slightly translucent over the gradient.
+ * Dark mode: surfaces stay opaque — alpha washes out text on dropdowns / cards.
+ * Overlays that must never show through use --surface-solid.
+ */
+@theme {
+  --color-page: var(--page-bg);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-solid: var(--surface-solid);
+  --color-surface-solid-hover: var(--surface-solid-hover);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-text-on-accent: var(--text-on-accent);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-icon-muted: var(--icon-muted);
+
+  --color-border-default: var(--border-default);
+  --color-border-strong: var(--border-strong);
+  --color-border-subtle: var(--border-subtle);
+
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+
+  --color-editor-bg: var(--editor-bg);
+  --color-editor-border: var(--editor-border);
+  --color-code-bg: var(--code-bg);
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+  }
+
+  html,
+  body {
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+
+  :root {
+    --page-bg: linear-gradient(to bottom right, #f9fafb, #f3f4f6, #e5e7eb);
+    --surface: rgb(255 255 255 / 0.92);
+    --surface-hover: rgb(249 250 251 / 0.95);
+    --surface-solid: #ffffff;
+    --surface-solid-hover: #f9fafb;
+
+    --accent: #4f46e5;
+    --accent-hover: #4338ca;
+    --accent-text: #4f46e5;
+    --accent-soft: #eef2ff;
+    --text-on-accent: #ffffff;
+
+    --text-primary: #111827;
+    --text-secondary: #4b5563;
+    --text-muted: #9ca3af;
+    --icon-muted: #6b7280;
+
+    --border-default: #e5e7eb;
+    --border-strong: #d1d5db;
+    --border-subtle: #f3f4f6;
+
+    --danger: #dc2626;
+    --danger-hover: #b91c1c;
+    --success: #16a34a;
+    --warning: #d97706;
+
+    --editor-bg: #fefefe;
+    --editor-border: #e5e7eb;
+    --code-bg: #f3f4f6;
+    /* Expanded document sidebar (Tailwind w-64). */
+    --document-sidebar-width: 16rem;
+
+    /* Find marks + text selection (ProseMirror + CM6). Dark tuned for ≥4.5:1 on editor bg. */
+    --find-match-bg: rgb(253 224 71 / 0.55);
+    --find-match-active-bg: rgb(251 146 60 / 0.75);
+    --find-match-outline: rgb(234 88 12);
+    --selection-bg: color-mix(in srgb, var(--accent) 28%, transparent);
+
+    /* Light sheet elevation (source pane / page sheet / scroll shell). */
+    --document-sheet-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 16px rgb(0 0 0 / 0.08);
+    --find-bar-shadow: 0 8px 24px rgb(15 23 42 / 0.08);
+  }
+
+  html[data-theme='dark'] {
+    --page-bg: linear-gradient(to bottom right, #030712, #111827, #111827);
+    /* Opaque surfaces — translucent glass made dropdowns / cards illegible. */
+    --surface: #1f2937;
+    --surface-hover: #374151;
+    --surface-solid: #1f2937;
+    --surface-solid-hover: #111827;
+
+    --accent: #6366f1;
+    --accent-hover: #4f46e5;
+    --accent-text: #818cf8;
+    --accent-soft: rgb(30 27 75 / 0.5);
+    --text-on-accent: #ffffff;
+
+    --text-primary: #f3f4f6;
+    --text-secondary: #9ca3af;
+    --text-muted: #9ca3af;
+    --icon-muted: #9ca3af;
+
+    --border-default: #374151;
+    --border-strong: #4b5563;
+    --border-subtle: #1f2937;
+
+    --danger: #f87171;
+    --danger-hover: #ef4444;
+    --success: #22c55e;
+    --warning: #f59e0b;
+
+    --editor-bg: #0f172a;
+    --editor-border: #334155;
+    --code-bg: #1f2937;
+
+    --find-match-bg: rgb(250 204 21 / 0.45);
+    --find-match-active-bg: rgb(251 146 60 / 0.7);
+    --find-match-outline: rgb(253 186 116);
+    --selection-bg: color-mix(in srgb, var(--accent) 40%, transparent);
+
+    --find-bar-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+      'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background: var(--page-bg);
+    background-attachment: fixed;
+    color: var(--text-primary);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+/*
+ * Contain wheel/touch to this box even when content does not overflow.
+ * Uses overflow:hidden (no scrollbar) + a 1px abspos child so browsers that
+ * ignore overscroll-behavior without a scroll range still activate the trap
+ * (Firefox #1837436). For real scrollable panes, prefer overflow-y-auto +
+ * overscroll-contain instead.
+ *
+ * Does not set `position` — add `relative` when the element is not already
+ * positioned, so ::before is contained without overriding Tailwind `absolute`.
+ * @see https://stackoverflow.com/questions/64514118
+ */
+@layer utilities {
+  .scroll-chain-none {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .scroll-chain-none::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: calc(100% + 1px);
+    pointer-events: none;
+    visibility: hidden;
+  }
+}

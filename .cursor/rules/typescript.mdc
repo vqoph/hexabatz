@@ -1,0 +1,55 @@
+---
+description: Shared TypeScript conventions for the monorepo
+globs: "**/*.{ts,tsx}"
+alwaysApply: false
+---
+
+# TypeScript conventions
+
+## Language
+
+Code, identifiers, and comments in English.
+
+## Types
+
+- Prefer precise types over `any`. Use `unknown` + narrowing at boundaries.
+- Prefer `import type` for type-only imports.
+- Reuse shared types from `ts-shared` / existing modules; don't reinvent parallel shapes.
+- Avoid unnecessary type assertions (`as`). Narrow or fix the type instead.
+
+## Property access
+
+When reading several fields from the same object, prefer destructuring or spread over repeating `obj.field`. Stay readable under Prettier (`printWidth: 100`):
+
+```typescript
+// ✅ small pick
+const { email, password } = credentials;
+
+// ✅ many aligned fields
+await save({ ...dto, userId });
+
+// ✅ identical shape
+await create(userId, dto);
+
+// ❌ double-list when spread/pass would do
+const { title, author, body } = dto;
+await create(userId, { title, author, body });
+```
+
+Skip destructuring when Prettier wrapping is less readable than `obj.field` or `{ ...obj, … }`. Keep explicit picks when shapes diverge (renames, defaults, omitting fields).
+
+## Style
+
+- Match surrounding file patterns (naming, exports, error handling).
+- Prefer `const`; use `let` only when reassignment is needed.
+- Prefer `async`/`await` over raw Promise chains.
+- No narrating comments. Comment only non-obvious intent or constraints.
+- Don't add unused exports, helpers, or params "for later".
+
+## After TypeScript edits
+
+When you finish editing TypeScript/TSX files, run this sequence exactly:
+
+1. `npm run lint:fix;`
+2. Fix remaining errors or warnings yourself when the fix is simple and obvious. If it is not, ask the user before changing behavior or doing a non-trivial cleanup.
+3. `npm run format`

@@ -1,0 +1,22 @@
+{
+  "name": "shared-assets",
+  "version": "0.0.0",
+  "private": true,
+  "description": "OFL document fonts, licenses, destination page CSS, Codex color tokens, and generated advance metrics for Hexabatz",
+  "exports": {
+    "./package.json": "./package.json",
+    "./metrics/*.json": "./metrics/*.json",
+    "./codex/*.json": "./codex/*.json",
+    "./fonts/*": "./fonts/*",
+    "./styles/*": "./styles/*"
+  },
+  "scripts": {
+    "build": "node ./scripts/generate-font-metrics.mjs",
+    "generate": "node ./scripts/generate-font-metrics.mjs",
+    "copy:ios": "bash ./scripts/copy-fonts-to-ios.sh",
+    "clean": "rm -f metrics/*.json"
+  },
+  "devDependencies": {
+    "fontkit": "^2.0.4"
+  }
+}

@@ -1,0 +1,127 @@
+.document-codex-panel[data-canvas-mode='mindmap']
+  .react-flow__edge.selected
+  .react-flow__edge-path {
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+}
+
+.document-codex-panel[data-canvas-mode='mindmap'] .codex-post-it-handle {
+  opacity: 1;
+}
+
+.document-codex-panel[data-canvas-mode='mindmap'] .codex-post-it-node:hover .codex-post-it-handle {
+  opacity: 1;
+}
+
+.document-codex-panel__body {
+  container-type: inline-size;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.document-codex-panel__expanded-layout {
+  display: grid;
+  height: 100%;
+  min-height: 0;
+  grid-template-columns: 1fr;
+  grid-template-rows: minmax(12rem, 1fr) minmax(14rem, 1fr);
+  gap: 0;
+}
+
+.document-codex-panel__expanded-layout .document-codex-panel__editor-region {
+  border-top: 1px solid var(--color-border-default);
+  min-height: 0;
+}
+
+@container (min-width: 56rem) {
+  .document-codex-panel__expanded-layout {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr;
+  }
+
+  .document-codex-panel__expanded-layout .document-codex-panel__editor-region {
+    border-top: none;
+    border-left: 1px solid var(--color-border-default);
+  }
+}
+
+/* Mobile waterfall: single-column scroll list */
+.document-codex-panel__waterfall-grid[data-layout='list'] {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.document-codex-panel__waterfall-grid[data-layout='list'] .codex-post-it-node {
+  max-width: none;
+  width: 100%;
+  min-height: 7.5rem;
+}
+
+/* Desktop waterfall: stretch cells; track recipe lives on .codex-tile-grid */
+.document-codex-panel__waterfall-grid[data-layout='grid'] {
+  align-items: stretch;
+}
+
+.document-codex-panel__waterfall-grid[data-layout='grid'] .codex-post-it-node {
+  width: 100%;
+  max-width: var(--codex-tile-track-max);
+  min-height: 7.5rem;
+}
+
+/* Fabula/Sjuzhet sortable tiles share the All waterfall grid; overlay grips stay inside the cell. */
+.document-codex-panel__waterfall-grid .codex-fabula-sortable {
+  width: 100%;
+  max-width: var(--codex-tile-track-max);
+  min-width: 0;
+}
+
+.document-codex-panel__waterfall-grid[data-layout='list'] .codex-fabula-sortable {
+  max-width: none;
+}
+
+.document-codex-panel__editor-mobile {
+  min-height: min-content;
+}
+
+.document-codex-panel__canvas-region .react-flow__panel.document-codex-panel__controls {
+  margin: 0.5rem;
+  box-shadow: none;
+}
+
+.document-codex-panel__canvas-region .document-codex-panel__controls button {
+  background: var(--color-surface);
+  border-color: var(--color-border-default);
+  color: var(--color-text-secondary);
+  fill: currentColor;
+  cursor: pointer;
+}
+
+.document-codex-panel__canvas-region .document-codex-panel__controls button:hover {
+  background: var(--color-surface-hover);
+}
+
+.document-codex-panel__canvas-region .document-codex-panel__minimap {
+  /* Solid tokens so dark mode isn't washed out by translucent --color-surface / RF light defaults. */
+  background: var(--color-surface-solid);
+  border: 1px solid var(--color-border-default);
+  --xy-minimap-background-color: var(--color-surface-solid);
+  --xy-minimap-mask-background-color: color-mix(
+    in srgb,
+    var(--color-surface-solid-hover) 65%,
+    transparent
+  );
+  --xy-minimap-node-background-color: var(--color-border-strong);
+}
+
+/* Controls (zoom stack): never show in any Codex context. */
+.document-codex-panel .react-flow__controls {
+  display: none !important;
+}
+
+/* Mobile Codex: also hide the minimap. */
+.document-codex-panel[data-mobile-codex='true'] .react-flow__minimap {
+  display: none !important;
+}

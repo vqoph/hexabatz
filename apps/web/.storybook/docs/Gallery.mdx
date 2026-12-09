@@ -1,0 +1,48 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as ButtonStories from '../../components/ui/Button.stories';
+import * as CardStories from '../../components/ui/Card.stories';
+import * as FormFieldStories from '../../components/ui/FormField.stories';
+import * as ToastStories from '../../components/ui/Toast.stories';
+import * as SourceEditorStories from '../../components/RichTextEditor/chrome/SourceEditor.stories';
+
+<Meta title="Design System/Gallery" />
+
+# Gallery
+
+Live previews of design-system building blocks. Use the **Theme** toolbar to
+toggle light / dark. For full controls and variants, open each component’s
+autodocs story.
+
+UI primitives live under `components/ui/`; content surfaces such as
+`SourceEditor` sit under RichTextEditor chrome. Overlays (**Modal**, **Panel**)
+open full-screen on their own pages and are linked below instead of embedded
+here, so this gallery stays scrollable.
+
+## Button
+
+<Canvas of={ButtonStories.Primary} />
+
+## Card
+
+<Canvas of={CardStories.Default} />
+
+## FormField
+
+<Canvas of={FormFieldStories.Default} />
+
+## Toast
+
+<Canvas of={ToastStories.Saved} />
+
+## SourceEditor
+
+<Canvas of={SourceEditorStories.Default} />
+
+## Overlays
+
+Modal and Panel cover the viewport when open. Preview them on their story
+pages:
+
+- [Modal — Open](?path=/story/design-system-components-overlays-modal--open)
+- [Modal — WithFooter](?path=/story/design-system-components-overlays-modal--with-footer)
+- [Panel — Open](?path=/story/design-system-components-overlays-panel--open)

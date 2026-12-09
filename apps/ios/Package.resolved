@@ -1,0 +1,15 @@
+{
+  "originHash" : "67499a315384bd30d46731ac5db08dcf5ce494077d0c984f61781b202656d6d2",
+  "pins" : [
+    {
+      "identity" : "lucide-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/bring-shrubbery/lucide-swift.git",
+      "state" : {
+        "revision" : "f480bad8702f5c6184b95acff2f3e78f7969b5c8",
+        "version" : "1.48.0"
+      }
+    }
+  ],
+  "version" : 3
+}

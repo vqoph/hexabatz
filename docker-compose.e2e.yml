@@ -1,0 +1,58 @@
+# Ephemeral infra for E2E / CI (Postgres + MinIO)
+# Usage: docker compose -f docker-compose.e2e.yml up -d
+#
+# MinIO images: upstream minio/minio and quay.io/minio/* are no longer pullable
+# (removed ~2026-09). pgsty/* is a drop-in community fork (same env, mc, S3 API).
+# Keep server/client tags in sync with docker-compose.yml — see deploy/README-minio.md.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: hexabatz
+      POSTGRES_PASSWORD: hexabatz
+      POSTGRES_DB: hexabatz
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hexabatz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - hexabatz-e2e
+
+  minio:
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - hexabatz-e2e
+
+  create-buckets:
+    image: pgsty/mc:RELEASE.2026-09-16T00-00-00Z
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c '
+      mc alias set myminio http://minio:9000 minioadmin minioadmin;
+      mc mb myminio/hexabatz --ignore-existing;
+      mc anonymous set none myminio/hexabatz;
+      exit 0;
+      '
+    networks:
+      - hexabatz-e2e
+
+networks:
+  hexabatz-e2e:
+    driver: bridge

@@ -1,0 +1,59 @@
+---
+description: NestJS / clean-architecture conventions for the API (apps/api)
+globs: apps/api/**/*.ts
+alwaysApply: false
+---
+
+# API TypeScript conventions
+
+General TypeScript style: see `typescript.mdc`.
+
+## Layering (clean architecture)
+
+| Layer | Holds |
+|---|---|
+| `domain/` | Entities only, flat (e.g. `project.entity.ts`). No services, no DTOs |
+| `app/` | Use cases and repository ports. One folder per aggregate. Authorization + orchestration; depends on ports, not infra |
+| `api/` | Controllers and request/response DTOs. Controllers call use cases and map DTOs to plain inputs |
+| `infra/` | Repository implementations (MikroORM), persistence, **auth** (`infra/auth/`). Implements ports from `app/` |
+| `api/common/` | HTTP-level shared code (e.g. interceptors) |
+| `app/common/` | Pure app-level utilities |
+
+Dependency rule: **api → app → domain**. **infra → app + domain**. Domain has no dependencies.
+
+Enforced by `architecture.spec.ts` (ArchUnitTS) and ESLint `no-restricted-imports`. Nest
+`*.module.ts` under `app/` may import `infra` for DI wiring; use-case / support code must not.
+
+- **Controller** — routes, `@CurrentUser()`, Swagger, `TransformInterceptor` + `@TransformTo(ResponseDto)`. Thin; map DTOs to plain inputs.
+- **Use case** — ownership checks, repository ports. Throw Nest exceptions (`NotFoundException`, `ForbiddenException`, etc.).
+- **Repository port** — abstract class/interface in `app/<aggregate>/ports/`.
+- **Repository** — MikroORM impl in infra; register in `InfraModule` with `{ provide: XPort, useClass: XRepository }`.
+
+Prefer one controller per use-case concern when a file grows large (same `@Controller` prefix is fine). Preserve OpenAPI `operationId`s when moving routes.
+
+## Do not leak HTTP DTOs into `app/`
+
+Controllers adapt HTTP → plain command objects. Use cases must not import `*.dto` from `api/`. Passing a DTO instance into a structurally compatible command type from the controller is fine.
+
+## class-transformer roles
+
+- **Input**: `ValidationPipe` (`transform` / `whitelist`) + `@Transform` / `@Type` on request DTOs.
+- **Output**: `@TransformTo` + `@Expose` via `TransformInterceptor`.
+- **Not** for DTO → use-case command mapping — use destructuring, spread, or pass-through.
+
+**DTOs:** under `api/<resource>/dto/`. Response DTOs use `@Expose()` on each field with `@TransformTo(ResponseDto)`.
+
+Do **not** unit-test DTOs (see `unit-testing.mdc`). Non-trivial coerce/transform/legacy mapping belongs in a testable module — prefer `infra/` (or a pure helper that infra/app call) — and the DTO stays a thin call site.
+
+## Auth
+
+In `infra/auth/` (JwtStrategy, JwtAuthGuard, CurrentUser, types). JWT with `jti` (session). `CurrentUserPayload`: `userId`, `email`, `jti`. Protected routes: `@UseGuards(JwtAuthGuard)` + `@ApiBearerAuth()`. Session validated in `JwtStrategy` via `SessionRepositoryPort.findByJti`. Import from `@/infra/auth/...`.
+
+## MikroORM
+
+- Use `em.persist(entity).flush()` and `em.remove(entity).flush()`.
+- Do **not** use deprecated `persistAndFlush` / `removeAndFlush`.
+
+## Imports
+
+Path alias `@/` for `src/`. Entities: `@/domain/<name>.entity`. Entity paths stay flat in MikroORM config (`./src/domain/*.entity.ts`).

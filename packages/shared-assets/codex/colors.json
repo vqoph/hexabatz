@@ -1,0 +1,108 @@
+{
+  "yellow": {
+    "light": { "bg": "#f5e6a8", "border": "#c9b458" },
+    "dark": { "bg": "#6b5c32", "border": "#c4a84e" }
+  },
+  "cream": {
+    "light": { "bg": "#fff8dc", "border": "#c9b078" },
+    "dark": { "bg": "#6e6640", "border": "#c4b070" }
+  },
+  "sand": {
+    "light": { "bg": "#edd5a0", "border": "#b89858" },
+    "dark": { "bg": "#6a5830", "border": "#b89850" }
+  },
+  "mint": {
+    "light": { "bg": "#c8f2d4", "border": "#58b888" },
+    "dark": { "bg": "#355a45", "border": "#5cb888" }
+  },
+  "lavender": {
+    "light": { "bg": "#ddd0fa", "border": "#9078c8" },
+    "dark": { "bg": "#4c4568", "border": "#9a80d0" }
+  },
+  "peach": {
+    "light": { "bg": "#ffc8a8", "border": "#d48858" },
+    "dark": { "bg": "#6e4c36", "border": "#d48858" }
+  },
+  "slate": {
+    "light": { "bg": "#d8dce8", "border": "#7e8898" },
+    "dark": { "bg": "#484c58", "border": "#8a94a8" }
+  },
+  "seafoam": {
+    "light": { "bg": "#b0ebe4", "border": "#3a9e8e" },
+    "dark": { "bg": "#2e5850", "border": "#4ab0a0" }
+  },
+  "teal": {
+    "light": { "bg": "#a8d8e4", "border": "#3a8898" },
+    "dark": { "bg": "#2e5058", "border": "#4a98a8" }
+  },
+  "sage": {
+    "light": { "bg": "#cce8b0", "border": "#6aa858" },
+    "dark": { "bg": "#3e5834", "border": "#6ab058" }
+  },
+  "sky": {
+    "light": { "bg": "#b8daf8", "border": "#4a90c8" },
+    "dark": { "bg": "#3a4e64", "border": "#5a98c8" }
+  },
+  "indigo": {
+    "light": { "bg": "#cfc4f2", "border": "#7068b8" },
+    "dark": { "bg": "#464062", "border": "#8070c0" }
+  },
+  "mist": {
+    "light": { "bg": "#d4e0e8", "border": "#688898" },
+    "dark": { "bg": "#424a54", "border": "#7890a0" }
+  },
+  "coral": {
+    "light": { "bg": "#ffb8ac", "border": "#d05850" },
+    "dark": { "bg": "#6e4038", "border": "#d06858" }
+  },
+  "apricot": {
+    "light": { "bg": "#ffd098", "border": "#d08840" },
+    "dark": { "bg": "#6e522e", "border": "#d09048" }
+  },
+  "rose": {
+    "light": { "bg": "#f8bcd0", "border": "#c86088" },
+    "dark": { "bg": "#5e3c48", "border": "#c86890" }
+  },
+  "terracotta": {
+    "light": { "bg": "#e8b898", "border": "#c07048" },
+    "dark": { "bg": "#5e4232", "border": "#c07850" }
+  },
+  "amber": {
+    "light": { "bg": "#f5d488", "border": "#c89840" },
+    "dark": { "bg": "#6a5428", "border": "#c89840" }
+  },
+  "blush": {
+    "light": { "bg": "#f0cce0", "border": "#b07098" },
+    "dark": { "bg": "#5a4050", "border": "#b07898" }
+  },
+  "_rules": {
+    "description": "Rule data for Codex card colors. Every key other than `_rules` is a token with light/dark paint. Palettes are keyed by layer (`unset` = no layer). isValid(color, layer) = color is in tokens AND in palettes[layer ?? 'unset']; resolve(color) = color if in tokens else default; afterLayerChange(color, nextLayer) = color if isValid(color, nextLayer) else default.",
+    "tokens": [
+      "yellow",
+      "cream",
+      "sand",
+      "mint",
+      "lavender",
+      "peach",
+      "slate",
+      "seafoam",
+      "teal",
+      "sage",
+      "sky",
+      "indigo",
+      "mist",
+      "coral",
+      "apricot",
+      "rose",
+      "terracotta",
+      "amber",
+      "blush"
+    ],
+    "default": "yellow",
+    "palettes": {
+      "unset": ["yellow", "cream", "sand", "mint", "lavender", "peach", "slate"],
+      "fabula": ["yellow", "seafoam", "teal", "sage", "sky", "indigo", "mist"],
+      "sjuzhet": ["yellow", "coral", "apricot", "rose", "terracotta", "amber", "blush"]
+    }
+  }
+}

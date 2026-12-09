@@ -1,0 +1,7 @@
+[bindings.kotlin]
+package_name = "com.hexabatz.core"
+cdylib_name = "hexabatz_core"
+
+[bindings.swift]
+module_name = "HexabatzCore"
+cdylib_name = "hexabatz_core"

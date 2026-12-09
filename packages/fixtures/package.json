@@ -1,0 +1,51 @@
+{
+  "name": "fixtures",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared markdown corpora, path export, and seed helpers for Hexabatz tests",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./corpus/*": "./corpus/*"
+  },
+  "scripts": {
+    "build": "npm run gen:corpus && tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "clean": "rm -rf dist .turbo && rm -f corpus/long-doc-500p.md corpus/long-doc-500p.notes.json corpus/short-book-notes.md corpus/short-book-notes.notes.json",
+    "lint": "eslint \"src/**/*.ts\"",
+    "lint:fix": "eslint \"src/**/*.ts\" --fix",
+    "seed": "npm run build && node dist/cli.js",
+    "test": "npm run build && node --test dist/index.spec.js",
+    "gen:corpus": "npm run gen:long-doc && npm run gen:short-book-notes",
+    "gen:long-doc": "bash ./scripts/gen-long-doc-fixture.sh",
+    "gen:short-book-notes": "python3 ./scripts/gen-short-book-notes-fixture.py"
+  },
+  "engines": {
+    "node": ">=26.0.0",
+    "npm": ">=11.0.0"
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "ts-shared": "*"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.1.0",
+    "@eslint/js": "^9.15.0",
+    "@types/node": "26.2.0",
+    "@typescript-eslint/eslint-plugin": "^8.53.1",
+    "@typescript-eslint/parser": "^8.53.1",
+    "eslint": "^9.18.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-prettier": "^5.2.0",
+    "eslint-plugin-unused-imports": "^4.1.4",
+    "globals": "^15.11.0",
+    "prettier": "^3.9.9",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.53.1"
+  }
+}

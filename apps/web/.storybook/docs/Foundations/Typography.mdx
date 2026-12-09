@@ -1,0 +1,83 @@
+import { Meta, Typeset } from '@storybook/addon-docs/blocks';
+
+<Meta title="Design System/Foundations/Typography" />
+
+# Typography
+
+The app body font is the system UI stack defined in `app/globals.css`.
+Long-form writing surfaces (TipTap visual + `SourceEditor`) use a serif
+stack (`Lora` / Georgia) for body text; chrome stays on the system sans.
+
+export const sampleText = 'Writing is thinking on paper.';
+export const systemStack =
+  "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif";
+export const serifStack =
+  'var(--font-lora, Lora), Georgia, "Times New Roman", Times, serif';
+export const monoStack =
+  'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace';
+
+## Type scale (common UI sizes)
+
+| Role | Typical classes | Where |
+| --- | --- | --- |
+| Page / card title | `text-2xl font-bold` | `CardHeader` |
+| Overlay title | `text-xl font-bold` | `Modal`, `Panel` |
+| Body / controls | `text-sm font-semibold` or `font-medium` | `Button`, nav links, labels |
+| Supporting text | `text-sm` / `text-xs` | Subtitles, badges |
+| Code / markdown editor chrome | `font-mono text-sm` | `FormField` textarea variants |
+
+## System UI
+
+<Typeset
+  fontSizes={['12px', '14px', '16px', '20px', '24px']}
+  fontWeight={400}
+  sampleText={sampleText}
+  fontFamily={systemStack}
+/>
+
+### Semibold (controls & labels)
+
+<Typeset
+  fontSizes={['12px', '14px', '16px']}
+  fontWeight={600}
+  sampleText={sampleText}
+  fontFamily={systemStack}
+/>
+
+### Bold (titles)
+
+<Typeset
+  fontSizes={['20px', '24px']}
+  fontWeight={700}
+  sampleText={sampleText}
+  fontFamily={systemStack}
+/>
+
+## Editor serif
+
+Used for long-form writing surfaces (`SourceEditor` / rich text).
+
+<Typeset
+  fontSizes={['16px', '18px', '20px']}
+  fontWeight={400}
+  sampleText={sampleText}
+  fontFamily={serifStack}
+/>
+
+## Monospace
+
+Used for code-oriented form fields.
+
+<Typeset
+  fontSizes={['12px', '14px']}
+  fontWeight={400}
+  sampleText={'const draft = "hello";'}
+  fontFamily={monoStack}
+/>
+
+## Usage notes
+
+- Keep control labels at `text-sm` with `font-semibold` for consistency with
+  `Button` and `FormField`.
+- Prefer `truncate` on dense navigation rows rather than shrinking type.
+- Do not introduce a second sans family for chrome; stay on the system stack.

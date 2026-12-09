@@ -1,0 +1,76 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": ["**/.env.*local"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": [".next/**", "!.next/cache/**", "dist/**", "metrics/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "dependsOn": ["^lint"]
+    },
+    "lint:fix": {
+      "dependsOn": ["^lint:fix"],
+      "cache": false
+    },
+    "typecheck": {
+      "dependsOn": ["^build"]
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"]
+    },
+    "test:cov": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"]
+    },
+    "test:e2e": {
+      "cache": false,
+      "dependsOn": ["^build"]
+    },
+    "test:storybook": {
+      "cache": false
+    },
+    "storybook": {
+      "cache": false,
+      "persistent": true
+    },
+    "build-storybook": {
+      "cache": false,
+      "outputs": ["storybook-static/**"]
+    },
+    "migration:create": {
+      "cache": false
+    },
+    "migration:up": {
+      "cache": false
+    },
+    "codegen": {
+      "cache": false
+    },
+    "clean": {
+      "cache": false
+    }
+  },
+  "globalEnv": [
+    "NODE_ENV",
+    "ENABLE_TEST_FIXTURES",
+    "FIXTURES_TOKEN",
+    "E2E_API_URL",
+    "E2E_WEB_URL",
+    "E2E_DATABASE_URL",
+    "E2E_REUSE_SERVERS",
+    "STORAGE_S3_ENDPOINT",
+    "STORAGE_S3_ACCESS_KEY",
+    "STORAGE_S3_SECRET_KEY",
+    "STORAGE_S3_BUCKET",
+    "STORAGE_S3_THUMBNAIL_PREFIX",
+    "STORAGE_S3_DOCUMENT_PREFIX",
+    "PUPPETEER_EXECUTABLE_PATH",
+    "PUPPETEER_SKIP_DOWNLOAD"
+  ]
+}

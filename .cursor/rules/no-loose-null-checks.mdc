@@ -1,0 +1,53 @@
+---
+description: Ban loose == null / != null; use strict equality or discriminated unions
+globs: "**/*.{ts,tsx}"
+alwaysApply: true
+---
+
+# No loose null / undefined checks
+
+Never write `== null` or `!= null`. Loose equality hides whether the sentinel is `null`, `undefined`, or both.
+
+## Required style
+
+- Type is `T | null` → `=== null` / `!== null`
+- Type is `T | undefined` (optional props, omitted fields) → `=== undefined` / `!== undefined`
+- Type is `T | null | undefined` → check both explicitly (`!== null && !== undefined`), or narrow the type so only one sentinel remains
+
+```typescript
+// ❌ BAD — loose equality
+if (value != null) { ... }
+if (documentId == null) { throw ... }
+
+// ✅ GOOD — match the actual type
+if (value !== undefined) { ... }
+if (runtime === null) { ... }
+if (codex !== null && codex !== undefined) { ... }
+```
+
+## Provider / dual-mode props
+
+Do not use optional props + runtime `throw` to express “either inject `value` or pass required ids”. Use a **discriminated union** so TypeScript enforces the contract:
+
+```typescript
+// ❌ BAD
+type Props = { value?: T; documentId?: string; children: ReactNode };
+if (value != null) return <Inner value={value} />;
+if (documentId == null) throw new Error('...');
+
+// ✅ GOOD
+type Props =
+  | { value: T; documentId?: never; children: ReactNode }
+  | { documentId: string; value?: never; children: ReactNode };
+
+function Provider(props: Props) {
+  if (props.value !== undefined) {
+    return <Inner value={props.value}>{props.children}</Inner>;
+  }
+  return <Owned documentId={props.documentId}>{props.children}</Owned>;
+}
+```
+
+## Migration
+
+The big-bang rewrite of loose `== null` / `!= null` is done. Enforcement is via ESLint `eqeqeq: ['error', 'always']` in `packages/ts-shared/eslint.config.base.mjs` (shared by api/web). Do not reintroduce loose equality; fix any new `eqeqeq` violations with strict checks that match the type.

@@ -1,0 +1,47 @@
+---
+description: React Hook Form + Zod patterns for apps/web
+globs: apps/web/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# React Hook Form
+
+Use **react-hook-form** with **Zod** validation.
+
+## Pattern
+
+1. **Schema** — Zod; `type FormData = z.infer<typeof schema>`
+2. **Form** — `useForm<FormData>({ resolver: zodResolver(schema), defaultValues })`
+3. **Submit** — `handleSubmit(onSubmit)` with typed `FormData`
+4. **Fields** — `{...register('fieldName')}` + `errors.fieldName?.message`
+
+```tsx
+const schema = z.object({
+  email: z.string().email(),
+  password: z.string().min(8),
+});
+type FormData = z.infer<typeof schema>;
+
+const {
+  register,
+  handleSubmit,
+  formState: { errors },
+} = useForm<FormData>({
+  resolver: zodResolver(schema),
+  defaultValues: { email: '', password: '' },
+});
+```
+
+## Quick refs
+
+- **Number:** `register('age', { valueAsNumber: true })`
+- **Optional:** `.optional()` or `.or(z.literal(''))` in schema
+- **Custom inputs:** `Controller` + `control` + `render={({ field }) => …}`
+- **Reset:** `reset(newValues)` after submit or when loading edit data
+- **watch()** — use sparingly (React Compiler warnings)
+
+## Never
+
+- `useState` for form fields that RHF owns
+- Controlled `value` + `onChange` alongside RHF without `Controller`
+- Skipping the Zod schema / resolver

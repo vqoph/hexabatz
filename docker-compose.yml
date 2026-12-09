@@ -1,0 +1,66 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: hexabatz-postgres
+    environment:
+      POSTGRES_USER: hexabatz
+      POSTGRES_PASSWORD: hexabatz
+      POSTGRES_DB: hexabatz
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - hexabatz-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hexabatz"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  minio:
+    # pgsty fork — upstream minio/quay images are no longer pullable (see deploy/README-minio.md)
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    container_name: hexabatz-minio
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - hexabatz-network
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+
+  create-buckets:
+    image: pgsty/mc:RELEASE.2026-09-16T00-00-00Z
+    container_name: hexabatz-create-buckets
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c '
+      sleep 10;
+      mc alias set myminio http://minio:9000 minioadmin minioadmin;
+      mc mb myminio/hexabatz --ignore-existing;
+      mc anonymous set none myminio/hexabatz;
+      exit 0;
+      '
+    networks:
+      - hexabatz-network
+
+volumes:
+  postgres_data:
+  minio_data:
+
+networks:
+  hexabatz-network:
+    driver: bridge

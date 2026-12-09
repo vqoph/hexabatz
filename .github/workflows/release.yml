@@ -1,0 +1,29 @@
+# Opens / updates a release PR on main; merges create the git tag + GitHub Release.
+# Uses GITHUB_TOKEN only (enable “Allow GitHub Actions to create and approve pull
+# requests” in Settings → Actions → General). Semver image tags are applied in
+# a private deploy pipeline so we do not rely on tag-triggered workflows.
+
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-please-main
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: release-please
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

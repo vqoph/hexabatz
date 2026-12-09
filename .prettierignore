@@ -1,0 +1,10 @@
+packages/fixtures/corpus/*
+apps/ios/Tests/HexabatzTests/Fixtures/**
+node_modules
+.next
+dist
+build
+coverage
+.turbo
+*.log
+package-lock.json

@@ -1,0 +1,101 @@
+{
+  // Spell checker - Hexabatz vocabulary
+  "cSpell.words": ["hexabatz", "MikroORM", "mikro", "passage", "passages"],
+  // Format on save settings - Prettier formats, ESLint verifies
+  // Using Prettier for formatting + ESLint for auto-fixes (compatible with ESLint 9 flat config)
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  // ESLint auto-fixes on save (applies ESLint rules after Prettier formatting)
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "always"
+  },
+  "eslint.format.enable": false,
+  "eslint.useFlatConfig": true,
+  "eslint.validate": ["javascript", "typescript", "typescriptreact", "html"],
+  "eslint.workingDirectories": [
+    { "pattern": "./apps/api" },
+    { "pattern": "./apps/web" },
+    { "pattern": "./packages/ts-shared" }
+  ],
+  "files.associations": {
+    "*.sql": "sql",
+    // Generated UniFFI output. SourceKit cannot see HexabatzCoreFFI
+    // (RustBuffer, uniffi_* symbols) without the XCFramework.
+    "**/packages/core/bindings/swift/**/*.swift": "plaintext",
+    "**/apps/ios/Packages/HexabatzCore/Sources/HexabatzCore/**/*.swift": "plaintext"
+  },
+  "swift.excludePathsFromActivation": {
+    "**/packages/core/bindings/swift": true,
+    "**/apps/ios/Packages/HexabatzCore": true
+  },
+  // Swift extension (SourceKit-LSP) — disable inline type/parameter inlay hints.
+  "[swift]": {
+    "editor.inlayHints.enabled": "off"
+  },
+  "editor.largeFileOptimizations": true,
+  "editor.maxTokenizationLineLength": 20000,
+  "files.exclude": {
+    "**/node_modules": true,
+    "**/.git": true,
+    "**/.DS_Store": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/build": true,
+    "**/.next": true,
+    "**/.turbo": true
+  },
+  "files.watcherExclude": {
+    "**/.git/objects/**": true,
+    "**/.git/subtree-cache/**": true,
+    "**/node_modules/**": true,
+    "**/.turbo/**": true,
+    "**/dist/**": true,
+    "**/build/**": true,
+    "**/.next/**": true,
+    "**/coverage/**": true,
+    "**/.cache/**": true,
+    "**/tmp/**": true,
+    "**/temp/**": true,
+    "**/packages/core/bindings/swift/**": true,
+    "**/apps/ios/Packages/HexabatzCore/Sources/**": true
+  },
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "js/ts.tsdk.promptToUseWorkspaceVersion": true,
+  "js/ts.tsserver.maxMemory": 4096,
+  "js/ts.tsserver.watchOptions": {
+    "excludeDirectories": ["**/node_modules", "**/.turbo", "**/dist", "**/build", "**/.next"]
+  },
+  "git.autoRepositoryDetection": "subFolders",
+  "git.scanRepositories": ["."],
+  "git.ignoredRepositories": ["**/node_modules/**", "**/.turbo/**", "**/dist/**"],
+  // i18n Ally - configuration simple
+  "i18n-ally.localesPaths": ["apps/web/i18n/locales"],
+  "i18n-ally.keystyle": "nested",
+  "i18n-ally.sourceLanguage": "fr",
+  "[svg]": {
+    "editor.defaultFormatter": "jock.svg"
+  },
+  // Tests: API = Jest, Web = Vitest. Without scoping, vscode-jest picks up
+  // apps/web *.spec.ts and fails on `import type` / vitest APIs via Babel.
+  "jest.rootPath": "apps/api",
+  "jest.jestCommandLine": "npm test --",
+  "jest.runMode": "on-demand",
+  "vitest.rootConfig": "apps/web/vitest.config.ts"
+}

@@ -1,0 +1,13 @@
+/* TipTap visual surface — theme tokens + serif doc typography (not generic Notion). */
+
+/* Destination book paint SoT (pages + dialogue hanging + endnotes denseness). */
+@import 'shared-assets/styles/destination-page.css';
+/* Mobile full-bleed canvas / ProseMirror (also used by PublicDocumentReader). */
+@import './document-mobile-full-bleed.css';
+@import './editor-source.css';
+@import './editor-canvas.css';
+@import './editor-prose.css';
+@import './editor-chapter-markers.css';
+@import './editor-endnotes.css';
+@import './editor-find.css';
+@import 'katex/dist/katex.min.css';

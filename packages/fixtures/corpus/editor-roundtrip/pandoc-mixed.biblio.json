@@ -1,0 +1,36 @@
+[
+  {
+    "id": "smith2020",
+    "type": "article-journal",
+    "title": "Drafts and Revision in Collaborative Writing",
+    "author": [
+      {
+        "family": "Smith",
+        "given": "Alex"
+      }
+    ],
+    "issued": {
+      "date-parts": [[2020, 6]]
+    },
+    "container-title": "Journal of Text Practices",
+    "volume": "12",
+    "issue": "2",
+    "page": "41-58"
+  },
+  {
+    "id": "jones2019",
+    "type": "book",
+    "title": "Margins of the Manuscript",
+    "author": [
+      {
+        "family": "Jones",
+        "given": "Riley"
+      }
+    ],
+    "issued": {
+      "date-parts": [[2019]]
+    },
+    "publisher": "Example Press",
+    "publisher-place": "London"
+  }
+]

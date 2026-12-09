@@ -1,0 +1,118 @@
+/*
+ * Shared mobile full-bleed canvas / ProseMirror rules for:
+ * - editor: [data-mobile-editor] (viewport or narrow pane ≤ MOBILE_VIEWPORT_MAX_WIDTH_PX)
+ * - public reader: .public-document-reader under @media (max-width: 767px) — CSS media,
+ *   not data-mobile-reader, so full-bleed applies before hydration
+ *   (useMobileViewport is false until mount).
+ *
+ * Keep in sync with apps/web/lib/mobileViewport.ts.
+ * Padding differs: editor 1rem 0.75rem; public reader 1.25rem 1rem.
+ */
+
+[data-mobile-editor='true'],
+[data-mobile-editor='true'] .document-page-canvas-host {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+[data-mobile-editor='true'] .document-editor-writing-column,
+[data-mobile-editor='true'] .document-tiptap-shell {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+[data-mobile-editor='true'] .document-page-canvas,
+[data-mobile-editor='true'] .document-source-canvas {
+  max-width: 100%;
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior-x: none;
+}
+
+[data-mobile-editor='true'] .document-page-canvas[data-view-mode='scroll'] {
+  align-items: stretch;
+}
+
+[data-mobile-editor='true'] .document-source-canvas {
+  align-items: stretch;
+}
+
+[data-mobile-editor='true'] .document-tiptap-shell[data-view-mode='scroll'] .ProseMirror {
+  max-width: 100%;
+  padding: 1rem 0.75rem;
+  overflow-x: clip;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media (max-width: 767px) {
+  .public-document-reader,
+  .public-document-reader .document-page-canvas-host {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  .public-document-reader .document-editor-writing-column,
+  .public-document-reader .document-tiptap-shell {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .public-document-reader .document-page-canvas {
+    max-width: 100%;
+    overflow-x: clip;
+    overflow-y: auto;
+    overscroll-behavior-x: none;
+  }
+
+  .public-document-reader .document-page-canvas[data-view-mode='scroll'] {
+    align-items: stretch;
+  }
+
+  .public-document-reader .document-tiptap-shell[data-view-mode='scroll'] .ProseMirror {
+    max-width: 100%;
+    padding: 1.25rem 1rem;
+    overflow-x: clip;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
+/* Mobile editor chrome (safe-area + horizontal tools scroll).
+   Desktop chrome / mode toggle / format toolbar / edit-here: Tailwind on components.
+   Hooks `.document-editor-chrome*` kept for ResizeObserver (useIsToolbarNarrow). */
+
+[data-mobile-editor='true'] .document-editor-chrome {
+  flex-wrap: nowrap;
+  gap: 0.4rem;
+  padding: 0.4rem 0.65rem;
+  padding-left: max(0.65rem, env(safe-area-inset-left, 0px));
+  padding-right: max(0.65rem, env(safe-area-inset-right, 0px));
+}
+
+[data-mobile-editor='true'] .document-editor-chrome__tools {
+  gap: 0.35rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+[data-mobile-editor='true'] .document-editor-chrome__actions {
+  margin-left: 0;
+}
+
+[data-mobile-editor='true'] .document-tiptap-shell[data-view-mode='scroll'] {
+  box-shadow: none;
+  border-radius: 0;
+}
+
+[data-mobile-editor='true'] .document-source-pane {
+  box-shadow: none;
+  border-radius: 0;
+}
+
+/* Mobile content padding on CM6 `.cm-content`. */
+[data-mobile-editor='true'] .document-source-pane .cm-content {
+  padding-left: 0.75rem !important;
+  padding-right: 0.75rem !important;
+}

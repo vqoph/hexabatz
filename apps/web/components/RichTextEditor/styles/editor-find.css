@@ -1,0 +1,13 @@
+/* —— Find match marks (ProseMirror + CM6 source decorations) —— */
+/* Find bar chrome: Tailwind on DocumentFindBar. */
+
+.document-find-match {
+  background: var(--find-match-bg);
+  border-radius: 0.125rem;
+  box-decoration-break: clone;
+}
+
+.document-find-match--active {
+  background: var(--find-match-active-bg);
+  outline: 1px solid var(--find-match-outline);
+}

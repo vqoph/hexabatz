@@ -1,0 +1,43 @@
+---
+description: Never hand-edit generated files; use codegen instead
+alwaysApply: true
+---
+
+# Generated files — codegen only
+
+Never modify generated documents or sources by hand. Always regenerate them with the project codegen tooling.
+
+## Web RTK / OpenAPI client (committed exception)
+
+- Do **not** edit `apps/web/store/api/generated.ts` manually.
+- This is the **only** generated TypeScript client that stays **committed**: codegen reads the live OpenAPI schema from `http://localhost:3001/api/docs-json` (`apps/web/rtk-query-codegen.config.ts`), so the API must be running.
+- Start the API first (e.g. `docker compose up -d` for Postgres/MinIO, then `npm run migration:up` if needed, then `npm run dev:api`), wait until `http://localhost:3001/api/docs-json` responds, then run:
+
+```bash
+npm run codegen
+```
+
+(or `npm run codegen` from `apps/web` via the package script).
+
+- Put hand-written API customizations in `apps/web/store/api/base.ts`, `enhancements.ts`, or other non-generated modules — never in `generated.ts`.
+
+## Gitignored generated outputs
+
+These are produced by scripts and must **not** be committed or edited by hand:
+
+| Output | Regenerate |
+| ------ | ---------- |
+| `packages/core/bindings/swift/` (+ iOS `HexabatzCore.swift` copy) | `bash scripts/generate-uniffi-swift.sh` or `npm run build:ios` |
+| `packages/core/bindings/kotlin/` | `bash scripts/generate-uniffi-kotlin.sh` |
+| `packages/core/pkg/`, `apps/web/public/wasm/` | `bash scripts/build-wasm.sh` / `npm run build:wasm` |
+| `packages/shared-assets/metrics/*.json` | `npm run generate:font-metrics` or `npm run build --workspace=shared-assets` |
+| `apps/ios/Sources/Hexabatz/Resources/{Fonts,Metrics,Codex}/` | `npm run copy:fonts:ios` (after metrics exist) |
+| `packages/fixtures/corpus/long-doc-500p.{md,notes.json}` | `npm run gen:fixtures` / fixtures `build` |
+| `packages/fixtures/corpus/short-book-notes.{md,notes.json}` | same |
+
+Hand-written fixture `*.meta.json` and `corpus/editor-roundtrip/**` stay committed.
+
+## General
+
+- If a file is produced by codegen, OpenAPI, UniFFI, font metrics, or a fixture script, update the **source of truth** and re-run the generator.
+- If unsure whether a file is generated, check `.gitignore` and the scripts above before editing.

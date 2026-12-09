@@ -1,0 +1,37 @@
+---
+description: Agent orchestration, progress narration, and bug-fix approval gate
+alwaysApply: true
+---
+
+# Agent workflow
+
+## Multi-agent parallelization
+
+When the user gives **multiple independent work items** in one request (e.g. three bugs to investigate, three areas to explore), **dispatch one subagent per item in parallel** in the same turn when using the Task tool.
+
+**Do not parallelize** when items are clearly linked: same suspected root cause, same narrow file/module, or a hard dependency (B needs A’s result). Then use one agent or a short sequential chain.
+
+The main agent should parallelize its own independent tool calls the same way (reads, searches, tests) when that does not change correctness.
+
+## Progress narration
+
+The **main agent and every subagent** must keep the user informed as work proceeds:
+
+- Before a non-trivial step: what you are about to do and why.
+- After a step: what you learned or whether it ruled something in/out.
+- Avoid long silent stretches (many tool calls with no user-facing summary).
+
+Subagent prompts must include: report findings incrementally in the final message, not only a bare conclusion.
+
+## Bug investigation — diagnose first, fix after approval
+
+Unless the user explicitly asks to implement a fix (e.g. “fix it”, “apply the patch”, “go ahead”):
+
+1. **Investigate** (repro, logs, tests, read-only exploration) without waiting for approval.
+2. **Explain** the bug in plain language: symptom, likely cause, and where in the codebase.
+3. **Propose** one or more concrete fixes with tradeoffs (scope, risk, alternatives). Competing options are encouraged when reasonable.
+4. **Wait for the user to choose** (or refine) an approach before editing production code for the fix.
+
+Allowed before approval: failing repro tests, temporary debug instrumentation (remove in the plan), and read-only commands.
+
+After approval: implement the chosen fix, add or extend regression coverage when a good seam exists, and summarize what changed.

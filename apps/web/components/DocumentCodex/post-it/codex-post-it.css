@@ -1,0 +1,403 @@
+/* Paper/ink hex from ts-shared via inline CSS vars (`codexPostItShellStyle`).
+ * Yellow fallbacks below cover elements that omit the style helper.
+ * Cards + form swatches share the same mix recipes.
+ */
+:is(.codex-post-it, .codex-color-swatch) {
+  --codex-post-it-paper: #f5e6a8;
+  --codex-post-it-ink: #c9b458;
+  --codex-post-it-paper-dark: #6b5c32;
+  --codex-post-it-ink-dark: #c4a84e;
+  /* Mix against solid surface so dark glass tokens never wash out the card. */
+  --codex-post-it-bg: color-mix(
+    in srgb,
+    var(--codex-post-it-paper) 88%,
+    var(--color-surface-solid)
+  );
+  --codex-post-it-border: color-mix(
+    in srgb,
+    var(--codex-post-it-ink) 35%,
+    var(--color-border-default)
+  );
+}
+
+.codex-post-it {
+  background: var(--codex-post-it-bg);
+  border: 1px solid var(--codex-post-it-border);
+  box-shadow:
+    0 1px 2px color-mix(in srgb, #000 12%, transparent),
+    2px 4px 10px color-mix(in srgb, #000 8%, transparent);
+}
+
+/* Form swatches reuse the same vars so light/dark match painted post-its. */
+.codex-color-swatch {
+  background-color: var(--codex-post-it-bg);
+  border-color: var(--codex-post-it-border);
+}
+
+[data-theme='dark'] :is(.codex-post-it, .codex-color-swatch) {
+  /* Brighter midtone paper so hue reads on dark surfaces (light text still OK). */
+  --codex-post-it-bg: color-mix(
+    in srgb,
+    var(--codex-post-it-paper-dark) 82%,
+    var(--color-surface-solid)
+  );
+  --codex-post-it-border: color-mix(
+    in srgb,
+    var(--codex-post-it-ink-dark) 55%,
+    var(--color-border-default)
+  );
+}
+
+.codex-post-it--tilt-a {
+  transform: rotate(-0.65deg);
+}
+
+.codex-post-it--tilt-b {
+  transform: rotate(0.55deg);
+}
+
+.codex-post-it-node {
+  position: relative;
+  overflow: visible;
+  width: 300px;
+  min-height: 132px;
+  padding: 0.9375rem 1.125rem;
+  border-radius: 0;
+  font-size: 1.125rem;
+  line-height: 1.35;
+  cursor: grab;
+  --codex-tag-font-size: 0.75rem;
+  --codex-tag-line-height: 1.3;
+  --codex-tag-pad-y: 0.25rem;
+  --codex-tag-border-y: 2px;
+}
+
+.codex-post-it-node:active {
+  cursor: grabbing;
+}
+
+button.codex-post-it-node,
+.codex-post-it-node--button {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  appearance: none;
+}
+
+button.codex-post-it-node:active {
+  cursor: pointer;
+}
+
+.codex-tag {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: var(--codex-tag-pad-y, 0.25rem) 0.625rem;
+  border-radius: 9999px;
+  font-size: var(--codex-tag-font-size, 0.75rem);
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  line-height: var(--codex-tag-line-height, 1.3);
+  text-transform: none;
+  background: color-mix(in srgb, var(--color-accent) 28%, var(--color-surface));
+  color: var(--color-text-primary);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 55%, var(--color-border-default));
+}
+
+.codex-post-it__face {
+  min-width: 0;
+}
+
+/* Layer gomette — top-left so it never overlaps the hover delete (top-right). */
+.codex-layer-sticker {
+  position: absolute;
+  top: -0.45rem;
+  left: -0.4rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 9999px;
+  color: #1f1a14;
+  border: 1px solid transparent;
+  box-shadow:
+    0 1px 2px color-mix(in srgb, #000 16%, transparent),
+    0 3px 7px color-mix(in srgb, #000 10%, transparent);
+  pointer-events: none;
+}
+
+.codex-layer-sticker--fabula {
+  transform: rotate(-9deg);
+  background: #6eb8a8;
+  border-color: color-mix(in srgb, #2f6f63 40%, transparent);
+}
+
+.codex-layer-sticker--sjuzhet {
+  transform: rotate(10deg);
+  background: #e08a6a;
+  border-color: color-mix(in srgb, #9a4a32 40%, transparent);
+}
+
+[data-theme='dark'] .codex-layer-sticker {
+  color: #f4efe6;
+}
+
+[data-theme='dark'] .codex-layer-sticker--fabula {
+  background: #3f8a7a;
+  border-color: color-mix(in srgb, #9ad4c6 35%, transparent);
+}
+
+[data-theme='dark'] .codex-layer-sticker--sjuzhet {
+  background: #c56b4e;
+  border-color: color-mix(in srgb, #f0b49a 32%, transparent);
+}
+
+.codex-layer-sticker__icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+}
+
+.codex-layer-sticker--inline {
+  position: static;
+  transform: none;
+  pointer-events: auto;
+}
+
+.codex-tag--selected {
+  background: color-mix(in srgb, var(--color-accent) 42%, var(--color-surface));
+  border-color: color-mix(in srgb, var(--color-accent) 75%, var(--color-border-default));
+  color: var(--color-text-primary);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+
+.codex-tag--document {
+  background: color-mix(in srgb, var(--color-text-secondary) 12%, var(--color-surface));
+  border-color: color-mix(in srgb, var(--color-text-secondary) 40%, var(--color-border-default));
+}
+
+.codex-tag--suggested {
+  background: color-mix(in srgb, var(--color-accent) 18%, var(--color-surface));
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--color-accent) 50%, var(--color-border-default));
+}
+
+.codex-tag--create {
+  border-style: dashed;
+  color: var(--color-text-primary);
+}
+
+.codex-tag--overflow {
+  background: color-mix(in srgb, var(--color-text-secondary) 14%, var(--color-surface));
+  border-color: color-mix(in srgb, var(--color-text-secondary) 38%, var(--color-border-default));
+  color: var(--color-text-secondary);
+}
+
+.codex-post-it__meta {
+  min-width: 0;
+}
+
+.codex-post-it__meta-chips {
+  --codex-tag-row-height: calc(
+    var(--codex-tag-font-size, 0.75rem) * var(--codex-tag-line-height, 1.3) + 2 *
+      var(--codex-tag-pad-y, 0.25rem) + var(--codex-tag-border-y, 2px)
+  );
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+
+.codex-post-it__meta-chips-visible {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.375rem;
+  max-height: calc(2 * var(--codex-tag-row-height) + 0.375rem);
+  overflow: hidden;
+}
+
+.codex-post-it__meta-chips-measure {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  z-index: -1;
+}
+
+.codex-combobox-trigger-chips {
+  max-height: var(--codex-tag-row-height);
+  overflow: hidden;
+}
+
+.codex-tag--reorderable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.codex-tag--reorderable:active {
+  cursor: grabbing;
+}
+
+.codex-tag--dragging {
+  opacity: 0.45;
+}
+
+.codex-tag--drop-target {
+  outline: 2px dashed color-mix(in srgb, var(--color-accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.codex-fabula-sortable {
+  position: relative;
+}
+
+.codex-fabula-sortable--dragging {
+  opacity: 0.45;
+  z-index: 2;
+}
+
+.codex-fabula-sortable--drop-target {
+  outline: 2px dashed color-mix(in srgb, var(--color-accent) 70%, transparent);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+  z-index: 1;
+}
+
+.codex-fabula-grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.2rem;
+  border-radius: 0.375rem;
+  color: color-mix(in srgb, var(--color-text-primary) 55%, #8a7a45);
+  background: transparent;
+  touch-action: none;
+}
+
+[data-theme='dark'] .codex-fabula-grip {
+  color: color-mix(in srgb, var(--color-text-primary) 70%, #8a7a45);
+}
+
+.codex-fabula-grip:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.codex-post-it--no-title .codex-post-it__excerpt--large {
+  margin-top: 0.125rem;
+  font-size: 1.05em;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-text-primary);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  overflow: hidden;
+}
+
+.codex-post-it-handle {
+  width: 1.125rem !important;
+  height: 1.125rem !important;
+  opacity: 0;
+  background: var(--color-accent) !important;
+  border: 2px solid var(--color-surface) !important;
+  transition: opacity 0.15s ease;
+  border-radius: 9999px;
+}
+
+.codex-post-it-hover-root {
+  position: relative;
+}
+
+.codex-post-it__delete {
+  position: absolute;
+  top: 0.375rem;
+  right: 0.375rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  border-radius: 0.375rem;
+  border: none;
+  cursor: pointer;
+  background: color-mix(in srgb, var(--color-surface-solid) 82%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.codex-post-it-hover-root:hover .codex-post-it__delete,
+.codex-post-it-hover-root:focus-within .codex-post-it__delete {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.codex-post-it__delete:hover {
+  background: var(--color-surface-hover);
+}
+
+.codex-post-it__delete:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  outline: 2px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.document-codex-column__scroll {
+  container-type: inline-size;
+}
+
+/* Shared auto-fill tile track — waterfall + Fabula/Sjuzhet column grids */
+.codex-tile-grid,
+.document-codex-column__grid {
+  --codex-tile-track-min: 11.25rem;
+  --codex-tile-track-max: 15rem;
+  display: grid;
+  gap: 1.125rem;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(var(--codex-tile-track-min), var(--codex-tile-track-max))
+  );
+  justify-content: start;
+}
+
+.codex-post-it--tile {
+  --codex-tag-font-size: 0.8125rem;
+  --codex-tag-pad-y: 0.1875rem;
+  width: 100%;
+  max-width: var(--codex-tile-track-max);
+  aspect-ratio: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  overflow: hidden;
+  padding: 0.6875rem 0.9375rem;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.codex-post-it--tile .codex-tag {
+  padding-inline: 0.5625rem;
+}
+
+.codex-post-it--tile .codex-post-it__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.codex-post-it--tile .codex-post-it__excerpt {
+  flex: 1;
+  min-height: 0;
+}

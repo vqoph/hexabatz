@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- xtool injects CFBundle* / identity; keep only app-specific keys here. -->
+	<key>CFBundleDisplayName</key>
+	<string>Hexabatz</string>
+	<key>UILaunchScreen</key>
+	<dict/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<!-- Allow HTTP to local NestJS API during development (localhost / LAN). -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+		<!-- Explicit HTTP exception for LAN IP / hostname used by Secrets (local profile). -->
+		<key>NSExceptionDomains</key>
+		<dict>
+			<key>192.168.1.14</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+				<key>NSIncludesSubdomains</key>
+				<true/>
+			</dict>
+			<key>localhost</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+				<key>NSIncludesSubdomains</key>
+				<true/>
+			</dict>
+		</dict>
+	</dict>
+	<!-- Prompt when the app reaches the LAN API during development. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Hexabatz connects to your local development API on the same Wi‑Fi network.</string>
+	<!-- Required alongside NSLocalNetworkUsageDescription for the Local Network permission prompt. -->
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_http._tcp</string>
+	</array>
+	<!-- Deep link for Google Drive/Docs link OAuth callback (ASWebAuthenticationSession). -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.vincent.hexabatz</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>hexabatz</string>
+			</array>
+		</dict>
+	</array>
+	<!-- Bundled OFL document fonts (also registered via CTFontManager at runtime). -->
+	<key>UIAppFonts</key>
+	<array>
+		<string>literata-400-normal.ttf</string>
+		<string>literata-700-normal.ttf</string>
+		<string>literata-400-italic.ttf</string>
+		<string>source-serif-4-400-normal.ttf</string>
+		<string>source-serif-4-700-normal.ttf</string>
+		<string>source-serif-4-400-italic.ttf</string>
+		<string>libre-baskerville-400-normal.ttf</string>
+		<string>libre-baskerville-700-normal.ttf</string>
+		<string>libre-baskerville-400-italic.ttf</string>
+		<string>inter-400-normal.ttf</string>
+		<string>inter-700-normal.ttf</string>
+		<string>inter-400-italic.ttf</string>
+		<string>source-sans-3-400-normal.ttf</string>
+		<string>source-sans-3-700-normal.ttf</string>
+		<string>source-sans-3-400-italic.ttf</string>
+		<string>jetbrains-mono-400-normal.ttf</string>
+		<string>jetbrains-mono-700-normal.ttf</string>
+		<string>jetbrains-mono-400-italic.ttf</string>
+	</array>
+</dict>
+</plist>

@@ -1,0 +1,19 @@
+---
+description: Tailwind CSS v4 class naming for apps/web
+globs: apps/web/**/*.{ts,tsx,css}
+alwaysApply: false
+---
+
+# Tailwind CSS v4 class naming
+
+This project uses **Tailwind CSS v4**. Prefer v4 syntax:
+
+- **Gradients:** `bg-linear-to-*` (not `bg-gradient-to-*`)
+- **Shadows:** `shadow-xs` (was `shadow-sm`), `shadow-sm` (was `shadow`)
+- **Drop shadows:** `drop-shadow-xs` / `drop-shadow-sm`
+- **Blur:** `blur-xs` / `blur-sm`
+- **Backdrop blur:** `backdrop-blur-xs` / `backdrop-blur-sm`
+- **Rounded:** `rounded-xs` / `rounded-sm`
+- **Outline:** `outline-hidden` (was `outline-none` for accessibility)
+- **Ring:** `ring-3` (was `ring` for 3px); bare `ring` is 1px
+- **Important:** `flex!` (not `!flex` — `!` at the end)

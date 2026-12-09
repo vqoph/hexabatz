@@ -1,0 +1,27 @@
+/* Drawer enter animations — keyframes stay co-located (AGENTS.md). */
+
+@keyframes document-sidebar-drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes document-sidebar-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.document-sidebar-drawer-in {
+  animation: document-sidebar-drawer-in 220ms ease-out;
+}
+
+.document-sidebar-backdrop-in {
+  animation: document-sidebar-backdrop-in 180ms ease-out;
+}

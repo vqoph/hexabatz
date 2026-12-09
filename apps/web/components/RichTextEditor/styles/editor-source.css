@@ -1,0 +1,66 @@
+/* —— Markdown / source editing pane (layout only; CM look lives in SourceEditor theme) —— */
+
+/* Shared writing column: markdown source + visual scroll (déroulé). */
+.document-editor-writing-column {
+  box-sizing: border-box;
+  width: 66.666%;
+  min-width: calc(1024px - var(--document-sidebar-width));
+  max-width: 100%;
+}
+
+/* Same gray surround as visual canvas; editor stays ~⅔ width.
+   Only this canvas scrolls vertically in source mode. */
+.document-source-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-border-default);
+  overscroll-behavior: none;
+}
+
+.document-source-canvas[data-canvas-align='center'] {
+  align-items: center;
+}
+
+.document-source-canvas[data-canvas-align='left'] {
+  align-items: flex-start;
+}
+
+html[data-theme='dark'] .document-source-canvas {
+  background: var(--color-surface-solid);
+}
+
+/* Size to markdown (do not shrink to the viewport). CM6 `.cm-editor` grows with
+   content; `.cm-scroller` overflow is visible so the canvas stays the only scroller. */
+.document-source-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  min-height: 100%;
+  background: var(--color-editor-bg);
+  border-radius: 1px;
+  box-shadow: var(--document-sheet-shadow);
+}
+
+.document-source-pane > * {
+  flex: 1 0 auto;
+  min-height: 100%;
+}
+
+.document-source-pane .cm-editor {
+  position: relative;
+  min-height: 100%;
+  height: auto;
+}
+
+.document-source-pane .cm-scroller {
+  overflow: visible !important;
+}
+
+.document-source-pane .cm-content {
+  min-height: 100%;
+}

@@ -1,0 +1,31 @@
+---
+description: Layering for apps/web (app, features, components, lib)
+globs: apps/web/**/*
+alwaysApply: false
+---
+
+# Web app layering (`apps/web`)
+
+## Directories
+
+| Layer | Path | Role |
+| ----- | ---- | ---- |
+| **Routing shell** | `app/` | Next.js routes: pages, layouts, route-local `_components` and `_provider` wired to URLs. Owns Server → Client boundaries where the route needs hooks or browser APIs. |
+| **Bounded contexts** | `features/` | Domain/session UI and logic for a product area (e.g. document editor, codex). Context providers, hooks, and `ui/*Container.tsx` composition roots — **no** `'use client'` on feature modules (see `web-typescript.mdc`). |
+| **Shared UI** | `components/` | Reusable presentational and editor building blocks; same `"use client"` rule as `features/`. |
+| **Shared utilities** | `lib/`, top-level `hooks/` | Pure helpers, adapters, types — no client boundary unless imported only from client parents (still no directive). |
+| **App-wide client roots** | `providers/` | Boundaries imported from server `app/layout.tsx` or similar (e.g. Redux, theme). |
+
+## `"use client"`
+
+Policy lives in **`web-typescript.mdc`**: declare the directive only on **`app/**` pages/layouts**, **route-local client wrappers**, and **`providers/`** — not on deep modules under `features/` or `components/`.
+
+Typical document editor chain:
+
+```
+app/documents/[id]/layout.tsx   ← client boundary
+  → _provider / DocumentEditorView
+  → features/document-editor/context, features/*/ui/*Container
+```
+
+When a server route must mount interactive UI, add a thin client wrapper under `app/` or `providers/`; keep `features/` and `components/` directive-free.

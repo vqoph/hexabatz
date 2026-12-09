@@ -1,0 +1,421 @@
+/* —— Reader-preview canvas (scroll / pages) —— */
+
+.document-page-canvas-host {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.document-page-canvas {
+  --page-canvas-gutter: 16px;
+  --page-canvas-padding-top: 2rem;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--page-canvas-padding-top) var(--page-canvas-gutter) 3rem;
+  background: var(--color-border-default);
+  overscroll-behavior: none;
+}
+
+.document-edit-window-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  pointer-events: none;
+}
+
+.document-edit-window-loader__spinner {
+  display: block;
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--color-border-strong);
+  border-right-color: var(--color-icon-muted);
+  border-radius: 50%;
+  animation: document-editor-spin 0.75s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .document-edit-window-loader__spinner {
+    animation: none;
+    border-right-color: var(--color-border-strong);
+  }
+}
+
+.document-edit-window-loader__message {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--color-icon-muted);
+}
+
+/* Shared by navigate loader + find-bar spinner. */
+@keyframes document-editor-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Chapter navigation: semi-transparent overlay over the visible editor scrollport;
+   spinner centered on the window viewport. Text stays visible underneath. */
+.document-page-canvas-host > .document-edit-window-loader--navigate,
+.document-source-canvas > .document-edit-window-loader--navigate {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.document-edit-window-loader--navigate .document-edit-window-loader__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 0.65);
+}
+
+html[data-theme='dark']
+  .document-edit-window-loader--navigate
+  .document-edit-window-loader__backdrop {
+  background: rgb(17 24 39 / 0.65);
+}
+
+.document-edit-window-loader--navigate .document-edit-window-loader__content {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Edge shift: centered spinner band inside the editor box (text stays visible). */
+.document-edit-window-loader--edge {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+}
+
+/* Reserve scrollbar space so appearing overflow cannot shrink clientWidth,
+   change preview scale, and reshuffle page breaks. */
+.document-page-canvas[data-view-mode='pages'] {
+  scrollbar-gutter: stable;
+}
+
+/* Scroll matches markdown: no page chrome padding; column follows canvas alignment.
+   Height is content (or 100% for a short doc) — never extra blank scroll after the end. */
+.document-page-canvas[data-view-mode='scroll'] {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.document-page-canvas[data-view-mode='scroll'][data-canvas-align='center'] {
+  align-items: center;
+}
+
+.document-page-canvas[data-view-mode='scroll'][data-canvas-align='left'] {
+  align-items: flex-start;
+}
+
+/* Flush page to the left edge of the editor area (no side gutter). */
+.document-page-canvas[data-view-mode='pages'][data-canvas-align='left'] {
+  padding-left: 0;
+}
+
+html[data-theme='dark'] .document-page-canvas {
+  background: var(--color-surface-solid);
+}
+
+/* Match canvas padding-top: absolute top:0 is the padding edge; normal-flow
+   .document-tiptap-shell starts at the content edge (below padding). */
+.document-page-canvas__stack {
+  position: absolute;
+  top: var(--page-canvas-padding-top);
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  width: var(--page-width);
+  gap: var(--page-gap, 24px);
+  pointer-events: none;
+}
+
+.document-page-canvas[data-pages-layout='facing'] .document-page-canvas__stack {
+  display: block;
+  gap: 0;
+  /* width/height set inline from spread bounding box */
+}
+
+.document-page-canvas[data-canvas-align='center'] .document-page-canvas__stack {
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  transform: none;
+}
+
+.document-page-canvas[data-canvas-align='left'] .document-page-canvas__stack {
+  left: 0;
+  right: auto;
+  margin-inline: 0;
+  transform: none;
+}
+
+.document-page-sheet {
+  position: relative;
+  width: var(--page-width);
+  height: var(--page-height);
+  background: var(--color-editor-bg);
+  border-radius: 1px;
+  box-shadow: var(--document-sheet-shadow);
+}
+
+/* Facing preview: clip a translateY slice of the single-column TipTap flow.
+   Only ~viewport sheets mount a mirror (see facing-page-mirrors.ts). */
+.document-page-sheet__clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.document-page-sheet__mirror-shell {
+  width: var(--page-width);
+  margin: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.document-page-sheet__mirror {
+  will-change: transform;
+}
+
+/* Facing mirrors are under pointer-events:none ancestors; re-enable controls. */
+.document-page-sheet__mirror [data-document-interactive] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Folio: centred in the lower half of the bottom margin, clear of the type area. */
+.document-page-sheet__folio {
+  position: absolute;
+  right: var(--page-margin-right);
+  bottom: 0;
+  left: var(--page-margin-left);
+  z-index: 1;
+  display: flex;
+  height: calc(var(--page-margin-bottom) * 0.55);
+  align-items: center;
+  justify-content: center;
+  font-family: var(--document-body-font, Georgia, 'Times New Roman', serif);
+  font-size: calc(var(--page-body-size) * 0.78);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-icon-muted);
+}
+
+html[data-theme='dark'] .document-page-sheet {
+  background: var(--color-editor-bg);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.35),
+    0 4px 16px rgb(0 0 0 / 0.45);
+}
+
+.document-page-canvas[data-view-mode='pages'] .document-tiptap-shell {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: var(--page-width);
+  overflow: visible;
+  background: transparent;
+}
+
+/*
+ * Facing: TipTap keeps the known-good single-column page flow (vertical spacers)
+ * as a hidden source so pagination stays correct. Visible content is clipped into
+ * absolute sheet frames via virtualized mirrors (≤6 full clones near viewport).
+ */
+.document-page-canvas[data-view-mode='pages'][data-pages-layout='facing']
+  > .document-tiptap-shell[data-facing-source='true'] {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  width: var(--page-width);
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.document-page-canvas[data-view-mode='pages'][data-canvas-align='center'] .document-tiptap-shell {
+  margin: 0 auto;
+}
+
+.document-page-canvas[data-view-mode='pages'][data-canvas-align='left'] .document-tiptap-shell {
+  margin: 0;
+}
+
+/* Scroll shell: same proportions as markdown source pane (comfort), or page sheet. */
+.document-page-canvas[data-view-mode='scroll'] .document-tiptap-shell {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  min-height: 100%;
+  overflow: visible;
+  margin: 0;
+}
+
+.document-page-canvas[data-view-mode='scroll'][data-scroll-width='page'] .document-tiptap-shell {
+  width: var(--page-width);
+  max-width: 100%;
+}
+
+.document-tiptap-shell[data-view-mode='scroll'] {
+  background-color: var(--color-editor-bg);
+  border-radius: 1px;
+  box-shadow: var(--document-sheet-shadow);
+}
+
+html[data-theme='dark'] .document-tiptap-shell[data-view-mode='scroll'] {
+  background-color: var(--color-editor-bg);
+}
+
+/* Roomier reading column than the raw editor padding. */
+.document-tiptap-shell[data-view-mode='scroll'] .ProseMirror {
+  padding: 2.5rem 4rem;
+}
+
+/* Match page content width: horizontal insets follow page margins. */
+.document-tiptap-shell[data-view-mode='scroll'][data-scroll-width='page'] .ProseMirror {
+  padding: 2.5rem var(--page-margin-right) 2.5rem var(--page-margin-left);
+}
+
+.document-tiptap-shell[data-view-mode='pages'] .ProseMirror {
+  background: transparent;
+}
+
+/* —— Page-flow decorations —— */
+
+/* Transparent page-break gap so sheet chrome (margins + stack gap) shows through.
+   inline-block (not block): stays inside <p> under contenteditable; width 100%
+   still claims a full line box at the break. Height comes from the inline style. */
+.document-page-flow-spacer {
+  display: inline-block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  overflow: hidden;
+  font-size: 0;
+  line-height: 0;
+  vertical-align: top;
+  pointer-events: none;
+  user-select: none;
+  background: transparent;
+}
+
+/* Scroll-mode page boundary: zero-size anchor so unrolled text does not wrap.
+   The dashed rule is an overlay from page edge to page edge. A mid-line break
+   steps up at the cut (left under the ending words, right above the next). */
+.document-page-divider {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+  font-size: 0;
+  line-height: 0;
+}
+
+/* Mid-paragraph breaks must stay phrasing-level (dialogue `<p>`, justified body). */
+.document-page-divider--inline {
+  display: inline-block;
+  vertical-align: baseline;
+}
+
+.document-page-divider__rule {
+  position: absolute;
+  overflow: visible;
+  color: rgb(0 0 0 / 0.16);
+}
+
+.document-page-divider__label {
+  position: absolute;
+  transform: translate(-100%, -50%);
+  padding: 0.1rem 0.65rem;
+  border-radius: 999px;
+  background: var(--color-editor-bg);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: var(--color-icon-muted);
+  z-index: 1;
+}
+
+html[data-theme='dark'] .document-page-divider__rule {
+  color: rgb(255 255 255 / 0.16);
+}
+
+html[data-theme='dark'] .document-page-divider__label {
+  background: var(--color-editor-bg);
+  color: var(--color-text-muted);
+}
+
+/* —— Offscreen mirror used to paginate at the destination format —— */
+
+/* Off-screen mirror: full layout height so getClientRects() sees every line.
+   height:0 + overflow:hidden was collapsing later line boxes and made
+   pagination treat the rest of a paragraph as one unsplittable slab.
+   position:fixed (not absolute): an in-canvas abspos as tall as the destination
+   column would extend the canvas scrollHeight past the live document. */
+.document-page-measure {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  width: var(--page-width);
+  height: auto;
+  overflow: visible;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.document-page-canvas .document-page-measure .document-tiptap-shell[data-view-mode='pages'] {
+  position: static;
+  width: var(--page-width);
+  min-height: 0;
+  margin: 0;
+  flex: none;
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Destination-format chrome: full page box; paint comes from destination-page.css. */
+.document-tiptap-shell[data-view-mode='pages'] .ProseMirror {
+  box-sizing: border-box;
+  min-height: var(--page-height);
+  padding: var(--page-margin-top) var(--page-margin-right) var(--page-margin-bottom)
+    var(--page-margin-left);
+}
+
+/* ProseMirror's trailing <br> is a phantom last line, so the real last line
+   stays fully justified unless we remove it from layout (empty blocks keep it). */
+.document-tiptap-shell[data-view-mode='pages']
+  .ProseMirror
+  p:not(.is-editor-empty)
+  br.ProseMirror-trailingBreak {
+  display: none;
+}

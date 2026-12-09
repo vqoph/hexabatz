@@ -1,0 +1,158 @@
+/* Chapter endnotes chrome (decoration only — not in markdown).
+   Base paint lives in destination-page.css; scroll fold + edit affordances here. */
+.document-tiptap-shell .ProseMirror .document-chapter-endnotes {
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Folio-range chip is unused: both modes show the notes list. */
+.document-tiptap-shell .ProseMirror .document-chapter-endnotes__scroll {
+  display: none;
+}
+
+/* Scroll mode: foldable group header. Pages always shows the full list
+   (measure mirror is pages-mode, so pagination ignores fold state). */
+.document-tiptap-shell[data-view-mode='pages'] .ProseMirror .document-chapter-endnotes__toggle {
+  display: none;
+}
+
+.document-tiptap-shell[data-view-mode='scroll'] .ProseMirror .document-chapter-endnotes__toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  width: 100%;
+  margin: 0 0 0.55em;
+  padding: 0.15em 0.1em;
+  border: none;
+  border-radius: 0.2em;
+  background: transparent;
+  font: inherit;
+  font-size: inherit;
+  font-weight: 600;
+  line-height: inherit;
+  letter-spacing: 0.02em;
+  text-align: left;
+  text-indent: 0;
+  color: var(--color-icon-muted);
+  cursor: pointer;
+}
+
+.document-tiptap-shell[data-view-mode='scroll']
+  .ProseMirror
+  .document-chapter-endnotes__toggle:hover {
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 6%, transparent);
+}
+
+.document-tiptap-shell[data-view-mode='scroll'] .ProseMirror .document-chapter-endnotes__chevron {
+  flex-shrink: 0;
+  width: 0.9em;
+  height: 0.9em;
+  transition: transform 0.15s ease;
+}
+
+.document-tiptap-shell[data-view-mode='scroll']
+  .ProseMirror
+  .document-chapter-endnotes[data-collapsed='true']
+  .document-chapter-endnotes__chevron {
+  transform: rotate(-90deg);
+}
+
+.document-tiptap-shell[data-view-mode='scroll']
+  .ProseMirror
+  .document-chapter-endnotes[data-collapsed='true']
+  .document-chapter-endnotes__list {
+  display: none;
+}
+
+/* Editor endnotes: third grid column for the edit control. */
+.document-tiptap-shell .ProseMirror .document-chapter-endnote {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding: 0.1em 0.15em;
+  border: none;
+  border-radius: 0.2em;
+  background: transparent;
+  cursor: pointer;
+  scroll-margin-top: 2.5em;
+  scroll-margin-bottom: 2.5em;
+}
+
+.document-tiptap-shell .ProseMirror .document-chapter-endnote:hover {
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+}
+
+.document-tiptap-shell .ProseMirror .document-chapter-endnote__mark {
+  color: var(--color-accent);
+}
+
+.document-tiptap-shell .ProseMirror .document-chapter-endnote__body ul {
+  list-style: disc;
+}
+
+.document-tiptap-shell .ProseMirror .document-chapter-endnote__body ol {
+  list-style: decimal;
+}
+
+.document-tiptap-shell .ProseMirror .document-chapter-endnote__edit {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  margin-top: -0.1em;
+  padding: 0.15em;
+  border-radius: 0.25rem;
+  color: color-mix(in srgb, var(--color-accent) 85%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.document-tiptap-shell .ProseMirror .document-chapter-endnote:hover .document-chapter-endnote__edit,
+.document-tiptap-shell
+  .ProseMirror
+  .document-chapter-endnote:focus-visible
+  .document-chapter-endnote__edit {
+  opacity: 1;
+}
+
+.document-tiptap-shell .ProseMirror .document-chapter-endnote__edit-icon {
+  width: 0.85em;
+  height: 0.85em;
+}
+
+.document-tiptap-shell .ProseMirror .document-chapter-endnote--flash {
+  animation: document-chapter-endnote-flash 1.2s ease-out;
+}
+
+@keyframes document-chapter-endnote-flash {
+  from {
+    background: color-mix(in srgb, var(--color-accent) 20%, transparent);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+html[data-theme='dark'] .document-tiptap-shell .ProseMirror .document-chapter-endnotes {
+  border-top-color: rgb(255 255 255 / 0.28);
+}
+
+html[data-theme='dark'] .document-tiptap-shell .ProseMirror .document-chapter-endnote__mark,
+html[data-theme='dark'] .document-tiptap-shell .ProseMirror .document-chapter-endnote__edit {
+  color: var(--color-accent-text);
+}
+
+html[data-theme='dark']
+  .document-tiptap-shell[data-view-mode='scroll']
+  .ProseMirror
+  .document-chapter-endnotes__toggle {
+  color: var(--color-text-muted);
+}
+
+html[data-theme='dark']
+  .document-tiptap-shell[data-view-mode='scroll']
+  .ProseMirror
+  .document-chapter-endnotes__toggle:hover {
+  color: var(--color-accent-text);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}

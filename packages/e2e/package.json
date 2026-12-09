@@ -1,0 +1,30 @@
+{
+  "name": "e2e",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:api": "playwright test --project=api",
+    "test:e2e:web": "playwright test --project=ui",
+    "test:e2e:report": "playwright show-report",
+    "playwright:install": "playwright install chromium",
+    "lint": "eslint \"src/**/*.ts\" \"playwright.config.ts\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "clean": "rm -rf test-results playwright-report .turbo"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.15.0",
+    "@playwright/test": "^1.54.1",
+    "@types/node": "26.2.0",
+    "@typescript-eslint/eslint-plugin": "^8.53.1",
+    "@typescript-eslint/parser": "^8.53.1",
+    "eslint": "^9.18.0",
+    "eslint-config-prettier": "^9.1.0",
+    "globals": "^15.11.0",
+    "fixtures": "*",
+    "ts-shared": "*",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.53.1"
+  }
+}

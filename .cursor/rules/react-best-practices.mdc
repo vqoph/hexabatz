@@ -1,0 +1,45 @@
+---
+description: React state and export conventions for the web app
+globs: apps/web/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# React best practices
+
+## State management in useEffect
+
+**Never** call `setState` inside `useEffect` just to sync props/derived values. That causes loops, races, and hard-to-debug updates.
+
+### Avoid
+
+```typescript
+const [data, setData] = useState(null);
+
+useEffect(() => {
+  setData(someValue); // NEVER DO THIS
+}, [someValue]);
+```
+
+### Prefer
+
+```typescript
+// Derived
+const data = useMemo(() => someValue, [someValue]);
+
+// Or correct initial state
+const [data, setData] = useState(() => initialValue);
+```
+
+`useEffect` is fine for real side effects (subscriptions, DOM, analytics) — not for mirroring props into state.
+
+## Barrel exports
+
+Avoid `index.ts` barrels that re-export many modules. Prefer direct imports:
+
+```typescript
+// Prefer
+import Button from '@/components/Button';
+
+// Avoid
+import { Button } from '@/components';
+```

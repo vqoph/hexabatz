@@ -1,0 +1,115 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Design System/Introduction" />
+
+# Design System
+
+Catalogue of Hexabatz UI building blocks. Stories follow the title convention
+`Design System/<Category>/<Name>` with `tags: ['autodocs']`.
+
+See the [Gallery](?path=/docs/design-system-gallery--docs) for live previews of UI primitives.
+
+Use the **Theme** toolbar (`light` / `dark`) to toggle `data-theme` on the
+document. App-coupled stories rely on the global `withAppProviders` decorator
+(Theme + Store + I18n + Toast). See `.storybook/decorators.tsx` and
+`.storybook/mocks/` for shared helpers.
+
+## Status legend
+
+| Status | Meaning |
+| --- | --- |
+| **Documented** | Stories (or MDX) shipped |
+
+## Foundations
+
+| Entry | Status | Category | File |
+| --- | --- | --- | --- |
+| Colors | Documented | Foundations | `.storybook/docs/Foundations/Colors.mdx` |
+| Typography | Documented | Foundations | `.storybook/docs/Foundations/Typography.mdx` |
+
+## Components — Actions
+
+| Component | Status | Category | File |
+| --- | --- | --- | --- |
+| Button | Documented | Components/Actions | `components/ui/Button.stories.tsx` |
+
+## Components — Forms
+
+| Component | Status | Category | File |
+| --- | --- | --- | --- |
+| FormField (+ Input / Textarea / Select) | Documented | Components/Forms | `components/ui/FormField.stories.tsx` |
+
+## Components — Feedback
+
+| Component | Status | Category | File |
+| --- | --- | --- | --- |
+| Toast | Documented | Components/Feedback | `components/ui/Toast.stories.tsx` |
+
+## Components — Overlays
+
+| Component | Status | Category | File |
+| --- | --- | --- | --- |
+| Modal | Documented | Components/Overlays | `components/ui/Modal.stories.tsx` |
+| Panel | Documented | Components/Overlays | `components/ui/Panel.stories.tsx` |
+
+## Components — Navigation
+
+| Component | Status | Category | File |
+| --- | --- | --- | --- |
+| Tabs | Documented | Components/Navigation | `components/ui/Tabs.stories.tsx` |
+
+## Components — Layout
+
+| Component | Status | Category | File |
+| --- | --- | --- | --- |
+| Card | Documented | Components/Layout | `components/ui/Card.stories.tsx` |
+
+## Components — Content
+
+| Component | Status | Category | File |
+| --- | --- | --- | --- |
+| SourceEditor | Documented | Components/Content | `components/RichTextEditor/chrome/SourceEditor.stories.tsx` |
+
+## Patterns
+
+| Component | Status | Category | File |
+| --- | --- | --- | --- |
+| ResourceList | Documented | Patterns | `components/ResourceList.stories.tsx` |
+
+## Navigation
+
+| Component | Status | Category | File |
+| --- | --- | --- | --- |
+| SidebarNavLink | Documented | Navigation | `components/ProjectSidebar/SidebarNavLink.stories.tsx` |
+| SidebarItem | Documented | Navigation | `components/ProjectSidebar/SidebarItem.stories.tsx` |
+| ExpandButton | Documented | Navigation | `components/ProjectSidebar/ExpandButton.stories.tsx` |
+| SidebarHeader | Documented | Navigation | `components/ProjectSidebar/SidebarHeader.stories.tsx` |
+
+## App Chrome
+
+| Component | Status | Category | File |
+| --- | --- | --- | --- |
+| ThemeSwitcher | Documented | App Chrome | `components/ThemeSwitcher.stories.tsx` |
+| LanguageSwitcher | Documented | App Chrome | `components/LanguageSwitcher.stories.tsx` |
+| UserNavigation | Documented | App Chrome | `components/UserNavigation.stories.tsx` |
+
+## App Domain
+
+| Component | Status | Category | File |
+| --- | --- | --- | --- |
+| ProjectList | Documented | App Domain | `components/ProjectList.stories.tsx` |
+| ProjectSidebar | Documented | App Domain | `components/ProjectSidebar/ProjectSidebar.stories.tsx` |
+| ChaptersSection | Documented | App Domain | `components/ProjectSidebar/ChaptersSection.stories.tsx` |
+| PassagesSection | Documented | App Domain | `components/ProjectSidebar/PassagesSection.stories.tsx` |
+| NotesSection | Documented | App Domain | `components/ProjectSidebar/NotesSection.stories.tsx` |
+| RichTextEditor | Documented | App Domain | `components/RichTextEditor/RichTextEditor.stories.tsx` |
+
+## Conventions
+
+- Prefer the global decorators; pass Redux fixtures via
+  `parameters.store.preloadedState` (`createAuthenticatedPreloadedState`,
+  `mockProjects`, etc. from `@/.storybook/mocks`).
+- `next/link` and `next/navigation` are aliased to Storybook stubs in
+  `.storybook/main.ts` — no component refactor required.
+- Story titles mirror the Category column as
+  `Design System/<Category>/<Name>`.

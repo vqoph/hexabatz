@@ -1,0 +1,469 @@
+name: Unit Tests
+
+on:
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+env:
+  NODE_VERSION: '26'
+  CI: 'true'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      core: ${{ steps.out.outputs.core }}
+      api: ${{ steps.out.outputs.api }}
+      web: ${{ steps.out.outputs.web }}
+      e2e: ${{ steps.out.outputs.e2e }}
+      ci: ${{ steps.out.outputs.ci }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: dorny/paths-filter@v4
+        id: filter
+        if: github.event_name == 'pull_request'
+        with:
+          filters: |
+            core:
+              - 'packages/core/**'
+              - 'Cargo.toml'
+              - 'Cargo.lock'
+              - 'scripts/build-wasm.sh'
+            api:
+              - 'apps/api/**'
+              - 'apps/api/jest.config.js'
+              - 'packages/ts-shared/**'
+              - 'packages/fixtures/**'
+              - 'package.json'
+              - 'package-lock.json'
+              - 'turbo.json'
+            web:
+              - 'apps/web/**'
+              - 'apps/web/vitest.config.ts'
+              - 'packages/ts-shared/**'
+              - 'packages/shared-assets/**'
+              - 'package.json'
+              - 'package-lock.json'
+              - 'turbo.json'
+            e2e:
+              - 'apps/api/**'
+              - 'apps/web/**'
+              - 'packages/core/**'
+              - 'packages/ts-shared/**'
+              - 'packages/fixtures/**'
+              - 'packages/shared-assets/**'
+              - 'packages/e2e/**'
+              - 'docker-compose.e2e.yml'
+              - 'Cargo.toml'
+              - 'Cargo.lock'
+              - 'scripts/build-wasm.sh'
+              - 'package.json'
+              - 'package-lock.json'
+            ci:
+              - '.github/workflows/**'
+              - 'package-lock.json'
+              - 'turbo.json'
+              - 'apps/api/jest.config.js'
+              - 'apps/web/vitest.config.ts'
+
+      - name: Export filter outputs
+        id: out
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "core=true" >> "$GITHUB_OUTPUT"
+            echo "api=true" >> "$GITHUB_OUTPUT"
+            echo "web=true" >> "$GITHUB_OUTPUT"
+            echo "e2e=true" >> "$GITHUB_OUTPUT"
+            echo "ci=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "core=${{ steps.filter.outputs.core }}" >> "$GITHUB_OUTPUT"
+            echo "api=${{ steps.filter.outputs.api }}" >> "$GITHUB_OUTPUT"
+            echo "web=${{ steps.filter.outputs.web }}" >> "$GITHUB_OUTPUT"
+            echo "e2e=${{ steps.filter.outputs.e2e }}" >> "$GITHUB_OUTPUT"
+            echo "ci=${{ steps.filter.outputs.ci }}" >> "$GITHUB_OUTPUT"
+          fi
+
+  generated-ignored:
+    name: no tracked gitignored files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Fail if gitignored paths are tracked
+        run: |
+          # Guard against re-adding UniFFI bindings, metrics JSON, iOS resource
+          # copies, or generated fixture corpora to the index.
+          tracked="$(git ls-files -ci --exclude-standard || true)"
+          if [ -n "$tracked" ]; then
+            echo "Tracked files that match .gitignore:"
+            echo "$tracked"
+            exit 1
+          fi
+          echo "OK: no gitignored paths are tracked."
+
+  core:
+    name: core (cargo)
+    needs: [changes]
+    if: needs.changes.outputs.core == 'true' || needs.changes.outputs.ci == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: llvm-tools-preview
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install cargo-llvm-cov
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
+
+      - name: Generate fixture corpora (long-doc / short-book)
+        run: |
+          # Core tests read packages/fixtures/corpus/{long-doc-500p,short-book-notes}.*
+          # Those files are gitignored and produced by fixtures scripts (bash + python3).
+          bash packages/fixtures/scripts/gen-long-doc-fixture.sh
+          python3 packages/fixtures/scripts/gen-short-book-notes-fixture.py
+
+      # llvm-cov runs the unit suite and writes lcov (replaces plain cargo test).
+      - name: cargo llvm-cov
+        run: |
+          mkdir -p packages/core/coverage
+          cargo llvm-cov -p hexabatz-core --lcov --output-path packages/core/coverage/lcov.info
+
+      - name: Upload core coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-core
+          path: packages/core/coverage
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: cargo check wasm stub
+        run: cargo check -p hexabatz-core --target wasm32-unknown-unknown --features wasm
+
+      - name: cargo check uniffi stub
+        run: cargo check -p hexabatz-core --features uniffi
+
+  # Runs when core changed or any consumer (api/web) needs the artifact.
+  # api/web only need wasm when they themselves run — their ifs imply this condition.
+  wasm:
+    name: wasm (build)
+    needs: [changes]
+    if: >
+      needs.changes.outputs.core == 'true' ||
+      needs.changes.outputs.api == 'true' ||
+      needs.changes.outputs.web == 'true' ||
+      needs.changes.outputs.ci == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Cache WASM build artifacts
+        uses: actions/cache@v4
+        id: wasm-pkg-cache
+        with:
+          path: |
+            packages/core/pkg
+            apps/web/public/wasm
+          key: ${{ runner.os }}-wasm-pkg-${{ hashFiles('packages/core/**', 'Cargo.lock', 'scripts/build-wasm.sh') }}
+
+      - name: Setup Rust
+        if: steps.wasm-pkg-cache.outputs.cache-hit != 'true'
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Cargo
+        if: steps.wasm-pkg-cache.outputs.cache-hit != 'true'
+        uses: Swatinem/rust-cache@v2
+
+      - name: Resolve wasm-bindgen version
+        if: steps.wasm-pkg-cache.outputs.cache-hit != 'true'
+        id: wasm-bindgen-version
+        run: |
+          version=$(grep -A1 -x 'name = "wasm-bindgen"' Cargo.lock | grep '^version =' | head -1 | cut -d'"' -f2)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Resolved wasm-bindgen version: $version"
+
+      # Download prebuilt binary (seconds) instead of cargo install from source (~3 min).
+      - name: Install wasm-bindgen-cli
+        if: steps.wasm-pkg-cache.outputs.cache-hit != 'true'
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@${{ steps.wasm-bindgen-version.outputs.version }}
+
+      - name: Build WASM
+        if: steps.wasm-pkg-cache.outputs.cache-hit != 'true'
+        run: bash scripts/build-wasm.sh
+
+      - name: Upload WASM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hexabatz-core-wasm
+          path: |
+            packages/core/pkg
+            apps/web/public/wasm
+          retention-days: 1
+
+  typecheck:
+    name: typecheck (api + web)
+    needs: [changes]
+    if: >
+      needs.changes.outputs.api == 'true' ||
+      needs.changes.outputs.web == 'true' ||
+      needs.changes.outputs.ci == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Restore Turbo cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-unit-typecheck-${{ hashFiles('package-lock.json', 'turbo.json') }}
+          restore-keys: |
+            ${{ runner.os }}-turbo-unit-typecheck-
+            ${{ runner.os }}-turbo-
+
+      - name: Typecheck api and/or web
+        env:
+          FILTER_API: ${{ needs.changes.outputs.api == 'true' || needs.changes.outputs.ci == 'true' }}
+          FILTER_WEB: ${{ needs.changes.outputs.web == 'true' || needs.changes.outputs.ci == 'true' }}
+        run: |
+          FILTERS=()
+          if [ "$FILTER_API" = "true" ]; then
+            FILTERS+=(--filter=api)
+          fi
+          if [ "$FILTER_WEB" = "true" ]; then
+            FILTERS+=(--filter=web)
+          fi
+          npx turbo run typecheck "${FILTERS[@]}"
+
+      - name: Save Turbo cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-unit-typecheck-${{ hashFiles('package-lock.json', 'turbo.json') }}
+
+  api:
+    name: api (jest)
+    needs: [changes, wasm]
+    # wasm's if is a superset of this condition, so wasm always runs when api does.
+    if: needs.changes.outputs.api == 'true' || needs.changes.outputs.ci == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Download WASM artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: hexabatz-core-wasm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Restore Turbo cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-unit-api-${{ hashFiles('package-lock.json', 'turbo.json') }}
+          restore-keys: |
+            ${{ runner.os }}-turbo-unit-api-
+            ${{ runner.os }}-turbo-
+
+      - name: Run API unit tests with coverage
+        run: npx turbo run test:cov --filter=api
+
+      - name: Upload API coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-api
+          path: apps/api/coverage
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Save Turbo cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-unit-api-${{ hashFiles('package-lock.json', 'turbo.json') }}
+
+  web:
+    name: web (vitest)
+    needs: [changes, wasm]
+    # wasm's if is a superset of this condition, so wasm always runs when web does.
+    if: needs.changes.outputs.web == 'true' || needs.changes.outputs.ci == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Download WASM artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: hexabatz-core-wasm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Restore Turbo cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-unit-web-${{ hashFiles('package-lock.json', 'turbo.json') }}
+          restore-keys: |
+            ${{ runner.os }}-turbo-unit-web-
+            ${{ runner.os }}-turbo-
+
+      - name: Run web unit tests with coverage
+        run: npx turbo run test:cov --filter=web
+
+      - name: Upload web coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-web
+          path: apps/web/coverage
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Save Turbo cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-unit-web-${{ hashFiles('package-lock.json', 'turbo.json') }}
+
+  coverage-report:
+    name: coverage report
+    needs: [web, api, core]
+    # PR sticky comment and/or workflow_dispatch Job Summary — skip if every package job was skipped.
+    if: |
+      always() &&
+      (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') &&
+      (needs.web.result != 'skipped' || needs.api.result != 'skipped' || needs.core.result != 'skipped')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download web coverage
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-web
+          path: coverage-artifacts/web
+
+      - name: Download api coverage
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-api
+          path: coverage-artifacts/api
+
+      - name: Download core coverage
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-core
+          path: coverage-artifacts/core
+
+      - name: Build coverage summary
+        id: summary
+        run: |
+          set -euo pipefail
+
+          # Sum LF/LH and BRF/BRH across an lcov.info; print "lines% | branches%" or skipped.
+          summarize_lcov() {
+            local file="$1"
+            if [ ! -f "$file" ]; then
+              echo "skipped|skipped"
+              return
+            fi
+            awk '
+              /^LF:/  { lf  += substr($0, 4) + 0 }
+              /^LH:/  { lh  += substr($0, 4) + 0 }
+              /^BRF:/ { brf += substr($0, 5) + 0 }
+              /^BRH:/ { brh += substr($0, 5) + 0 }
+              END {
+                if (lf <= 0)  lines = "n/a"; else lines = sprintf("%.1f%%", 100.0 * lh / lf);
+                if (brf <= 0) branches = "n/a"; else branches = sprintf("%.1f%%", 100.0 * brh / brf);
+                printf "%s|%s", lines, branches
+              }
+            ' "$file"
+          }
+
+          web_stats=$(summarize_lcov coverage-artifacts/web/lcov.info)
+          api_stats=$(summarize_lcov coverage-artifacts/api/lcov.info)
+          core_stats=$(summarize_lcov coverage-artifacts/core/lcov.info)
+
+          web_lines=${web_stats%%|*}; web_branches=${web_stats#*|}
+          api_lines=${api_stats%%|*}; api_branches=${api_stats#*|}
+          core_lines=${core_stats%%|*}; core_branches=${core_stats#*|}
+
+          {
+            echo '## Unit test coverage'
+            echo ''
+            echo '| Package | Lines | Branches |'
+            echo '| --- | --- | --- |'
+            echo "| web (+ ts-shared) | ${web_lines} | ${web_branches} |"
+            echo "| api | ${api_lines} | ${api_branches} |"
+            echo "| core | ${core_lines} | ${core_branches} |"
+            echo ''
+            echo '_Informational only — no coverage gate._'
+          } > coverage-comment.md
+
+          cat coverage-comment.md
+          cat coverage-comment.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Sticky PR comment
+        if: github.event_name == 'pull_request'
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: unit-coverage
+          path: coverage-comment.md
+
+      - name: Upload coverage summary artifact
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-summary
+          path: coverage-comment.md
+          retention-days: 7

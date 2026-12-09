@@ -1,0 +1,72 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    // API Debug Configurations
+    {
+      "name": "🚀 Debug API (NestJS)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev:api",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "NODE_ENV": "development"
+      }
+    },
+    {
+      "name": "🧪 Debug API Tests",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run test --workspace=apps/api",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "🧪 Debug Web Tests (Vitest)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run test --workspace=apps/web",
+      "cwd": "${workspaceFolder}"
+    },
+    // Frontend Debug Configurations
+    {
+      "name": "⚡ Debug Web (Next.js Server)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev:web",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "NODE_ENV": "development"
+      }
+    },
+    {
+      "name": "🌐 Debug Web (Chrome Client)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:3000",
+      "webRoot": "${workspaceFolder}/apps/web",
+      "sourceMaps": true,
+      "userDataDir": false,
+      "runtimeExecutable": "/usr/bin/google-chrome"
+    },
+    // Full-stack Debug Configurations
+    {
+      "name": "🚀 Debug Full Stack (API + Web)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "NODE_ENV": "development"
+      }
+    },
+    // Attach to running processes
+    {
+      "name": "🔗 Attach to API Process",
+      "type": "node",
+      "request": "attach",
+      "port": 9229,
+      "restart": true,
+      "localRoot": "${workspaceFolder}/apps/api",
+      "remoteRoot": "${workspaceFolder}/apps/api"
+    }
+  ]
+}

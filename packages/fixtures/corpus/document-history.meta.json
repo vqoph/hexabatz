@@ -1,0 +1,16 @@
+{
+  "title": "Document History Smoke",
+  "language": "en",
+  "user": {
+    "email": "writer@hexabatz.com",
+    "password": "password123",
+    "name": "Writer"
+  },
+  "users": [
+    {
+      "email": "reader@hexabatz.com",
+      "password": "password123",
+      "name": "Reader"
+    }
+  ]
+}
