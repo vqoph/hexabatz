@@ -127,6 +127,8 @@ Localhost does **not** require HTTPS. Production needs HTTPS redirect URIs and m
 
 ### Development
 
+Public OSS remote is `public` (`vqoph/hexabatz`); do not maintain a second clone.
+
 ```bash
 # Start all services
 npm run dev
