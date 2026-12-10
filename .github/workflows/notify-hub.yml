@@ -1,5 +1,4 @@
-# Private-only: notify hstgr-vps-hub to build/deploy this SHA.
-# Never sync this workflow to the public hexabatz repo.
+# Notify ops repository to build/deploy this SHA
 
 name: Notify hub
 
@@ -38,8 +37,8 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${GH_TOKEN}" ]; then
-            echo "HUB_DISPATCH_TOKEN secret is missing" >&2
-            exit 1
+            echo "HUB_DISPATCH_TOKEN unset — skip dispatch (expected on public/forks)"
+            exit 0
           fi
           gh api repos/vqoph/hstgr-vps-hub/dispatches \
             -f event_type=hexabatz-deploy \
